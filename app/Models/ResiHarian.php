@@ -11,5 +11,5 @@ class ResiHarian extends Model
     public $incrementing= false;
     protected $keyType= 'string';
     public $timestamps=false;
-    protected $filabble =['tanggal','nomor_terakhir'];
+    protected $fillable = ['tanggal', 'nomor_terakhir'];
 }
