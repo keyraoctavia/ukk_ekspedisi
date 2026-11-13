@@ -19,8 +19,8 @@ class StafSeeder extends Seeder
         'aktif' => true,
         'wajib_ganti_password' => false,
     ]);
-    User::updateOrCreate(['username' => 'manajer.budi'], [
-        'nama' => 'Budi Santoso',
+    User::updateOrCreate(['username' => 'manajer.dedi'], [
+        'nama' => 'Dedi',
         'password_hash' => 'Manajer12345',
         'peran' => 'manajer',
         'aktif' => true,
