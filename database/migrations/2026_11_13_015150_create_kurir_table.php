@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->nullable()
             ->unique()
-            ->connstrained('users')
+            ->constrained('users')
             ->restrictOnDelete();
             $table->string('kode',10)->unique();
             $table->string('telepon',15);

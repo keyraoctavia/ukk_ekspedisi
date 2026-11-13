@@ -2,44 +2,44 @@
 
 namespace Database\Factories;
 
+use App\Enums\Peran;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
-
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'username'             => fake()->unique()->userName(),
+            'nama'                 => fake()->name(),
+            'password_hash'        => 'Password12345', // di-hash otomatis oleh cast 'hashed'
+            'peran'                => Peran::Admin,
+            'aktif'                => true,
+            'wajib_ganti_password' => false,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['peran' => Peran::Admin]);
+    }
+
+    public function manajer(): static
+    {
+        return $this->state(fn () => ['peran' => Peran::Manajer]);
+    }
+
+    public function kurir(): static
+    {
+        return $this->state(fn () => ['peran' => Peran::Kurir]);
+    }
+
+    public function nonaktif(): static
+    {
+        return $this->state(fn () => ['aktif' => false]);
     }
 }

@@ -27,11 +27,12 @@ return new class extends Migration
             $table->unsignedInteger('tarif_per_kg_saat_input')->nullable();
             $table->unsignedInteger('ongkir')->nullable();
             $table->boolean('cod')->default(false);
-            $table->unsignedInteger('nilai_cod')->default(0);
+            $table->unsignedBigInteger('nilai_cod')->default(0);
             $table->unsignedInteger('biaya_cod')->default(0);
             $table->enum('status', ['diterima', 'transit', 'dikirim', 'terkirim', 'gagal_kirim', 'retur'])->default('diterima');
             $table->unsignedTinyInteger('jumlah_gagal_kirim')->default(0);
             $table->foreignId('kurir_id')->nullable()->constrained('kurir')->restrictOnDelete();
+            $table->foreignId('dicatat_oleh')->nullable()->constrained('users')->restrictOnDelete();
             $table->dateTime('disetor_pada')->nullable();
             $table->foreignId('disetor_oleh')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamps();
