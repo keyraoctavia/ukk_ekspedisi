@@ -12,6 +12,19 @@ class StafSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+    User::updateOrCreate(['username' => 'admin.rina'], [
+        'nama' => 'Rina Kusuma',
+        'password_hash' => 'Admin12345',      // cast 'hashed' pada model
+        'peran' => 'admin',
+        'aktif' => true,
+        'wajib_ganti_password' => false,
+    ]);
+    User::updateOrCreate(['username' => 'manajer.budi'], [
+        'nama' => 'Budi Santoso',
+        'password_hash' => 'Manajer12345',
+        'peran' => 'manajer',
+        'aktif' => true,
+        'wajib_ganti_password' => false,
+    ]);
     }
 }
