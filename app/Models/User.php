@@ -2,32 +2,60 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use App\Enums\Peran;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $table = 'users';
+
+    protected $fillable = [
+        'username',
+        'nama',
+        'password_hash',
+        'peran',
+        'aktif',
+        'wajib_ganti_password',
+    ];
+
+    protected $hidden = [
+        'password_hash',
+    ];
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password_hash'        => 'hashed',
+            'aktif'                => 'boolean',
+            'wajib_ganti_password' => 'boolean',
+            'peran'                => Peran::class,
         ];
+    }
+
+    // Kolom password di database bernama password_hash (sesuai ERD)
+    public function getAuthPassword()
+    {
+        return $this->password_hash;
+    }
+
+    public function getAuthPasswordName()
+    {
+        return 'password_hash';
+    }
+
+    public function kurir(): HasOne
+    {
+        return $this->hasOne(Kurir::class, 'user_id');
+    }
+
+    public function adalah(Peran $peran): bool
+    {
+        return $this->peran === $peran;
     }
 }
