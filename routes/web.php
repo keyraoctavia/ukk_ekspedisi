@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Web\{AuthController, DashboardController, PasswordController};
+use App\Http\Controllers\Web\{AuthController, DashboardController, PasswordController, PelangganController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -17,7 +17,15 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
 
+    // Admin dan Manajer
     Route::middleware('role:admin,manajer')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
+    });
+
+    // Admin saja
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('pelanggan', PelangganController::class)
+            ->only(['create', 'store', 'edit', 'update']);
     });
 });

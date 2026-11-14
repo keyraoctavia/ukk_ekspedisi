@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-class TeleponServices
+class TeleponService
 {
     public static function normalisasi(string $nomor): ?string
     {
