@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\Web\{AuthController, DashboardController, PasswordController, PelangganController};
+use App\Http\Controllers\Web\{AkunKurirController, AuthController, DashboardController, KurirController,
+    PasswordController, PelangganController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -21,11 +22,16 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
     Route::middleware('role:admin,manajer')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
+        Route::get('/kurir', [KurirController::class, 'index'])->name('kurir.index');
     });
 
     // Admin saja
     Route::middleware('role:admin')->group(function () {
-        Route::resource('pelanggan', PelangganController::class)
-            ->only(['create', 'store', 'edit', 'update']);
+        Route::resource('pelanggan', PelangganController::class)->only(['create', 'store', 'edit', 'update']);
+
+        Route::resource('kurir', KurirController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::post('/kurir/{kurir}/nonaktifkan', [KurirController::class, 'nonaktifkan'])->name('kurir.nonaktifkan');
+        Route::post('/kurir/{kurir}/akun', [AkunKurirController::class, 'buat'])->name('kurir.akun');
+        Route::post('/kurir/{kurir}/reset-password', [AkunKurirController::class, 'reset'])->name('kurir.reset-password');
     });
 });
