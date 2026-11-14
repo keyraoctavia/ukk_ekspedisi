@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Domain\AturanBisnisDilanggar;
 use App\Http\Middleware\EnsureAkunAktif;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
@@ -26,4 +27,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Pelanggaran aturan bisnis: web = kembali dengan pesan, API = JSON 422
+        $exceptions->render(function (AturanBisnisDilanggar $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage(), 'kode' => $e->kode], 422);
+            }
+
+            return back()->withInput()
+                ->with('galat', $e->getMessage())
+                ->with('kode_galat', $e->kode);
+        });
     })->create();
