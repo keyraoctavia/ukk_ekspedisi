@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\{AkunKurirController, AuthController, DashboardController, KurirController,
-    PasswordController, PelangganController};
+    PaketController, PasswordController, PelangganController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -25,7 +25,7 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         Route::get('/kurir', [KurirController::class, 'index'])->name('kurir.index');
     });
 
-    // Admin saja
+        // Admin saja
     Route::middleware('role:admin')->group(function () {
         Route::resource('pelanggan', PelangganController::class)->only(['create', 'store', 'edit', 'update']);
 
@@ -33,5 +33,9 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         Route::post('/kurir/{kurir}/nonaktifkan', [KurirController::class, 'nonaktifkan'])->name('kurir.nonaktifkan');
         Route::post('/kurir/{kurir}/akun', [AkunKurirController::class, 'buat'])->name('kurir.akun');
         Route::post('/kurir/{kurir}/reset-password', [AkunKurirController::class, 'reset'])->name('kurir.reset-password');
+
+        Route::post('/paket/hitung-ongkir', [PaketController::class, 'hitungOngkir'])->name('paket.hitung-ongkir');
+        Route::resource('paket', PaketController::class)->only(['index', 'create', 'store', 'show']);
+        Route::get('/paket/{paket}/struk', [PaketController::class, 'struk'])->name('paket.struk');
     });
 });

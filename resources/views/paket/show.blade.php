@@ -1,0 +1,57 @@
+@extends('layouts.app')
+@section('judul', 'Detail Paket')
+
+@section('konten')
+@php $rp = fn ($n) => $n === null ? '-' : 'Rp'.number_format($n, 0, ',', '.'); @endphp
+
+<div class="grid gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold">{{ $paket->no_resi }}</h2>
+                    <p class="text-sm text-slate-500">Masuk {{ $paket->tanggal_masuk->format('d M Y') }}</p>
+                </div>
+                <x-badge-status :status="$paket->status" />
+            </div>
+
+            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                <div><dt class="text-slate-500">Pengirim</dt><dd>{{ $paket->pengirim?->nama }} ({{ $paket->pengirim?->telepon }})</dd></div>
+                <div><dt class="text-slate-500">Penerima</dt><dd>{{ $paket->penerima_nama }} ({{ $paket->penerima_telepon }})</dd></div>
+                <div class="sm:col-span-2"><dt class="text-slate-500">Alamat</dt><dd>{{ $paket->penerima_alamat }}, {{ $paket->kota_tujuan }}</dd></div>
+                <div><dt class="text-slate-500">Zona</dt>
+                    <dd>Zona {{ $paket->zona }} @if ($paket->zona_manual)<span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">manual</span>@endif</dd></div>
+                <div><dt class="text-slate-500">Layanan</dt><dd>{{ $paket->layanan->value === 'express' ? 'Express' : 'Reguler' }}</dd></div>
+                <div><dt class="text-slate-500">Berat</dt><dd>{{ $paket->berat_aktual ?? '-' }} kg (ditagih {{ $paket->berat_tagih ?? '-' }} kg)</dd></div>
+                <div><dt class="text-slate-500">Kurir</dt><dd>{{ $paket->kurir ? $paket->kurir->kode.' - '.$paket->kurir->user?->nama : '-' }}</dd></div>
+                <div><dt class="text-slate-500">Ongkir</dt><dd>{{ $rp($paket->ongkir) }} <span class="text-xs text-slate-400">(tarif {{ $rp($paket->tarif_per_kg_saat_input) }}/kg saat input)</span></dd></div>
+                <div><dt class="text-slate-500">COD</dt>
+                    <dd>{{ $paket->cod ? $rp($paket->nilai_cod).' (biaya '.$rp($paket->biaya_cod).')' : 'Bukan COD' }}</dd></div>
+            </dl>
+
+            <div class="mt-5 flex gap-2">
+                <a href="{{ route('paket.struk', $paket) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">Lihat Struk</a>
+                <a href="{{ route('paket.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">Kembali</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 font-semibold">Riwayat status</h2>
+        <ol class="space-y-4 border-l border-slate-200 pl-4">
+            @foreach ($paket->riwayat as $r)
+                <li>
+                    <p class="text-sm font-medium">
+                        {{ $r->status_lama ? $r->status_lama->label().' → ' : '' }}{{ $r->status_baru->label() }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                        {{ $r->waktu->format('d M Y H:i') }}
+                        · {{ $r->pelaku ? $r->pelaku->nama.' ('.ucfirst($r->pelaku_peran).')' : 'Sistem' }}
+                    </p>
+                    @if ($r->catatan)<p class="mt-1 text-sm text-slate-600">{{ $r->catatan }}</p>@endif
+                </li>
+            @endforeach
+        </ol>
+    </div>
+</div>
+@endsection
