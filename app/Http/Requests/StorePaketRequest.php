@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\Layanan;
+use App\Rules\TeleponValid;
+use App\Services\TeleponService;
+use App\Support\Teks;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StorePaketRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;   // dijaga middleware role:admin
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $cod = $this->boolean('cod');
+
+        $this->merge([
+            'cod'              => $cod,
+            'penerima_nama'    => Teks::rapikanNama((string) $this->penerima_nama),
+            'kota_tujuan'      => Teks::rapikanNama((string) $this->kota_tujuan),
+            'penerima_telepon' => TeleponService::normalisasi((string) $this->penerima_telepon) ?? $this->penerima_telepon,
+            'berat_aktual'     => str_replace(',', '.', (string) $this->berat_aktual),   // "1,5" jadi "1.5"
+            'nilai_cod'        => $cod ? $this->nilai_cod : null,
+        ]);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'pengirim_id'      => ['required', 'exists:pelanggan,id'],
+            'penerima_nama'    => ['required', 'string', 'max:100'],
+            'penerima_telepon' => ['required', new TeleponValid],
+            'penerima_alamat'  => ['required', 'string', 'max:500'],
+            'kota_tujuan'      => ['required', 'string', 'max:100'],
+            'berat_aktual'     => ['required', 'numeric', 'gt:0', 'max:99999'],
+            'layanan'          => ['required', Rule::enum(Layanan::class)],
+            'cod'              => ['boolean'],
+            'nilai_cod'        => [Rule::requiredIf(fn () => $this->boolean('cod')), 'nullable', 'integer', 'min:1'],
+            'zona_manual'      => ['nullable', 'in:1,2,3'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'pengirim_id.required'      => 'Pengirim wajib dipilih.',
+            'pengirim_id.exists'        => 'Pengirim tidak ditemukan.',
+            'penerima_nama.required'    => 'Nama penerima wajib diisi.',
+            'penerima_telepon.required' => 'Telepon penerima wajib diisi.',
+            'penerima_alamat.required'  => 'Alamat penerima wajib diisi.',
+            'kota_tujuan.required'      => 'Kota tujuan wajib diisi.',
+            'berat_aktual.required'     => 'Berat wajib diisi.',
+            'berat_aktual.numeric'      => 'Berat harus berupa angka.',
+            'berat_aktual.gt'           => 'Berat harus lebih dari 0.',
+            'layanan.required'          => 'Layanan wajib dipilih.',
+            'nilai_cod.required'        => 'Nilai COD wajib diisi untuk paket COD.',
+            'nilai_cod.min'             => 'Nilai COD minimal Rp1.',
+            'zona_manual.in'            => 'Zona manual harus 1, 2, atau 3.',
+        ];
+    }
+}
