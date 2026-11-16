@@ -1,10 +1,27 @@
 <?php
 
-use App\Http\Controllers\Web\{AkunKurirController, AuthController, DashboardController, KurirController,
-    PaketController, PasswordController, PelangganController, PenugasanController,StatusPaketController};
+use App\Http\Controllers\Web\{
+    AkunKurirController,
+    AuthController,
+    CodController,
+    DashboardController,
+    KurirController,
+    PaketController,
+    PasswordController,
+    PelangganController,
+    PenugasanController,
+    StatusPaketController,
+    TarifController, 
+    TrackingController,
+};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
+
+// Publik
+Route::get('/cek-resi', [TrackingController::class, 'index'])
+    ->middleware('throttle:30,1')
+    ->name('tracking.index');
 
 // Tamu
 Route::middleware('guest')->group(function () {
@@ -23,26 +40,41 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
         Route::get('/kurir', [KurirController::class, 'index'])->name('kurir.index');
+        Route::get('/tarif', [TarifController::class, 'index'])->name('tarif.index'); // BARU
     });
 
-        // Admin saja
+    // Manajer saja 
+    Route::middleware('role:manajer')->group(function () {
+        Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
+    });
+
+    // Admin saja
     Route::middleware('role:admin')->group(function () {
+        // Pelanggan
         Route::resource('pelanggan', PelangganController::class)->only(['create', 'store', 'edit', 'update']);
 
+        // Kurir dan akun kurir
         Route::resource('kurir', KurirController::class)->only(['create', 'store', 'edit', 'update']);
         Route::post('/kurir/{kurir}/nonaktifkan', [KurirController::class, 'nonaktifkan'])->name('kurir.nonaktifkan');
         Route::post('/kurir/{kurir}/akun', [AkunKurirController::class, 'buat'])->name('kurir.akun');
         Route::post('/kurir/{kurir}/reset-password', [AkunKurirController::class, 'reset'])->name('kurir.reset-password');
 
+        // Paket (hitung-ongkir HARUS sebelum resource agar tidak tertangkap {paket})
         Route::post('/paket/hitung-ongkir', [PaketController::class, 'hitungOngkir'])->name('paket.hitung-ongkir');
         Route::resource('paket', PaketController::class)->only(['index', 'create', 'store', 'show']);
         Route::get('/paket/{paket}/struk', [PaketController::class, 'struk'])->name('paket.struk');
 
-         Route::post('/paket/{paket}/transit', [StatusPaketController::class, 'transit'])->name('paket.transit');
+        // Status paket
+        Route::post('/paket/{paket}/transit', [StatusPaketController::class, 'transit'])->name('paket.transit');
         Route::post('/paket/{paket}/retur', [StatusPaketController::class, 'retur'])->name('paket.retur');
 
+        // Penugasan kurir
         Route::get('/penugasan', [PenugasanController::class, 'index'])->name('penugasan.index');
         Route::get('/paket/{paket}/penugasan', [PenugasanController::class, 'create'])->name('penugasan.create');
         Route::post('/paket/{paket}/penugasan', [PenugasanController::class, 'store'])->name('penugasan.store');
+
+        // COD
+        Route::get('/cod', [CodController::class, 'index'])->name('cod.index');
+        Route::post('/cod/{paket}/setor', [CodController::class, 'setor'])->name('cod.setor');
     });
 });
