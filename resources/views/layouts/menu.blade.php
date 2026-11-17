@@ -9,6 +9,7 @@
      <x-menu-item route="pelanggan.index" ikon="contact">Data Pelanggan</x-menu-item>
      <x-menu-item route="akun.index" ikon="user-cog">Akun Pengguna</x-menu-item>
      <x-menu-item route="tarif.index" ikon="tags">Tarif</x-menu-item>
+     <x-menu-item route="impor.index" ikon="upload">Impor Data Awal</x-menu-item>
   @else
      <x-menu-item route="laporan.index" ikon="bar-chart-3">Laporan</x-menu-item>
      <x-menu-item route="laporan.rekap-cod" ikon="wallet">Rekap COD</x-menu-item>

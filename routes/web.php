@@ -5,15 +5,16 @@ use App\Http\Controllers\Web\{
     AuthController,
     CodController,
     DashboardController,
+    ImporController,
     KurirController,
+    LaporanController,
     PaketController,
     PasswordController,
     PelangganController,
     PenugasanController,
     StatusPaketController,
-    TarifController, 
+    TarifController,
     TrackingController,
-    LaporanController,
 };
 use Illuminate\Support\Facades\Route;
 
@@ -41,13 +42,13 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
         Route::get('/kurir', [KurirController::class, 'index'])->name('kurir.index');
-        Route::get('/tarif', [TarifController::class, 'index'])->name('tarif.index'); // BARU
+        Route::get('/tarif', [TarifController::class, 'index'])->name('tarif.index');
     });
 
-    // Manajer saja 
+    // Manajer saja
     Route::middleware('role:manajer')->group(function () {
         Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
-     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/rekap-cod', [LaporanController::class, 'rekapCod'])->name('laporan.rekap-cod');
     });
 
@@ -79,5 +80,9 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         // COD
         Route::get('/cod', [CodController::class, 'index'])->name('cod.index');
         Route::post('/cod/{paket}/setor', [CodController::class, 'setor'])->name('cod.setor');
+
+        // Impor data awal
+        Route::get('/impor', [ImporController::class, 'index'])->name('impor.index');
+        Route::post('/impor', [ImporController::class, 'store'])->name('impor.store');
     });
 });
