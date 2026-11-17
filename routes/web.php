@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\{
     StatusPaketController,
     TarifController, 
     TrackingController,
+    LaporanController,
 };
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
     // Manajer saja 
     Route::middleware('role:manajer')->group(function () {
         Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
+     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/rekap-cod', [LaporanController::class, 'rekapCod'])->name('laporan.rekap-cod');
     });
 
     // Admin saja
