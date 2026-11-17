@@ -3,25 +3,25 @@
 namespace Database\Seeders;
 
 use App\Models\TarifZona;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TarifZonaSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    /** Membaca master_zona_tarif.csv. firstOrCreate: menjalankan ulang TIDAK mengembalikan tarif yang sudah diubah Manajer. */
     public function run(): void
     {
-    foreach ([
-        [1, 'Bandung Raya', 8000],
-        [2, 'Jawa Barat Lainnya', 12000],
-        [3, 'Luar Jawa Barat', 20000],
-    ] as [$zona, $nama, $tarif]) {
-        TarifZona::firstOrCreate(['zona' => $zona], [
-            'nama_zona' => $nama,
-            'tarif_per_kg' => $tarif,
-        ]);
-    }
+        $h = fopen(database_path('seeders/data/master_zona_tarif.csv'), 'r');
+        fgetcsv($h);                                            // lewati header
+
+        while (($r = fgetcsv($h)) !== false) {
+            if (count($r) < 3 || trim($r[0]) === '') {
+                continue;
+            }
+            TarifZona::firstOrCreate(
+                ['zona' => (int) $r[0]],
+                ['nama_zona' => trim($r[1]), 'tarif_per_kg' => (int) $r[2]],
+            );
+        }
+        fclose($h);
     }
 }
