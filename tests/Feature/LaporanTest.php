@@ -103,4 +103,10 @@ class LaporanTest extends TestCase
             ->get('/laporan?tanggal_mulai=2026-11-10&tanggal_akhir=2026-11-01')
             ->assertSessionHasErrors('tanggal_akhir');
     }
+
+    public function test_dashboard_admin_dan_manajer_dapat_dibuka(): void
+    {
+    $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertOk();
+    $this->actingAs(User::factory()->manajer()->create())->get('/dashboard')->assertOk();
+    }
 }
