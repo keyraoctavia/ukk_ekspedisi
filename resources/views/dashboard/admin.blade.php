@@ -2,26 +2,16 @@
 @section('judul', 'Dashboard')
 
 @section('konten')
-<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Paket masuk hari ini</p>
-        <p class="text-3xl font-semibold">{{ $masukHariIni }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Perlu tindak lanjut (Gagal Kirim)</p>
-        <p class="text-3xl font-semibold">{{ $gagalKirim }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Menunggu penugasan (Transit)</p>
-        <p class="text-3xl font-semibold">{{ $transit }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Sedang dikirim (Dikirim)</p>
-        <p class="text-3xl font-semibold">{{ $dikirim }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">COD belum disetor</p>
-        <p class="text-3xl font-semibold">Rp{{ number_format($codBelumDisetor, 0, ',', '.') }}</p>
-    </div>
+@php $rp = fn ($n) => 'Rp'.number_format((int) $n, 0, ',', '.'); @endphp
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <x-stat-card label="Paket masuk hari ini" :nilai="$masukHariIni" />
+    <x-stat-card label="Perlu tindak lanjut" :nilai="$gagalKirim" keterangan="Status Gagal Kirim" />
+    <x-stat-card label="Menunggu penugasan" :nilai="$transit" keterangan="Status Transit" />
+    <x-stat-card label="Sedang dikirim" :nilai="$dikirim" />
+    <x-stat-card label="COD belum disetor" :nilai="$rp($codBelum)" />
+</div>
+
+<div class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="h-64"><canvas data-grafik='@json($grafikHarian)'></canvas></div>
 </div>
 @endsection

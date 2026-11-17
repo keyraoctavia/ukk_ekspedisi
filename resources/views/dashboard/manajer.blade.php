@@ -2,22 +2,16 @@
 @section('judul', 'Dashboard')
 
 @section('konten')
-<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Paket masuk bulan ini</p>
-        <p class="text-3xl font-semibold">{{ $paketBulanIni }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Pendapatan bulan ini</p>
-        <p class="text-3xl font-semibold">Rp{{ number_format($pendapatanBulanIni, 0, ',', '.') }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">COD belum disetor (total)</p>
-        <p class="text-3xl font-semibold">Rp{{ number_format($codBelumDisetor, 0, ',', '.') }}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p class="text-xs text-slate-500">Paket Gagal Kirim</p>
-        <p class="text-3xl font-semibold">{{ $gagalKirim }}</p>
-    </div>
+@php $rp = fn ($n) => 'Rp'.number_format((int) $n, 0, ',', '.'); @endphp
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <x-stat-card label="Paket masuk bulan ini" :nilai="$masukBulanIni" />
+    <x-stat-card label="Pendapatan bulan ini" :nilai="$rp($pendapatan)" keterangan="Ongkir + biaya COD" />
+    <x-stat-card label="COD belum disetor" :nilai="$rp($codBelum)" keterangan="Semua kurir" />
+    <x-stat-card label="Paket pernah gagal kirim" :nilai="$gagalKirim" keterangan="Status saat ini: Gagal Kirim" />
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="h-64"><canvas data-grafik='@json($grafikStatus)'></canvas></div></div>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="h-64"><canvas data-grafik='@json($grafikZona)'></canvas></div></div>
 </div>
 @endsection
