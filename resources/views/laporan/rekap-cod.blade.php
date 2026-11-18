@@ -6,6 +6,7 @@
 <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
     <a href="{{ route('laporan.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Pengiriman dan Pendapatan</a>
     <span class="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white">Rekap COD</span>
+    <a href="{{ route('laporan.performa-kurir') }}" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Performa Kurir</a>
 </div>
 
 <p class="mb-3 text-sm text-slate-500">Semua paket COD berstatus Terkirim sampai hari ini (tidak dibatasi periode).</p>

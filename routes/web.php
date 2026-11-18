@@ -50,6 +50,7 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/rekap-cod', [LaporanController::class, 'rekapCod'])->name('laporan.rekap-cod');
+        Route::get('/laporan/performa-kurir', [LaporanController::class, 'performaKurir'])->name('laporan.performa-kurir');
     });
 
     // Admin saja

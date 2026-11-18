@@ -26,4 +26,17 @@ class LaporanController extends Controller
     {
         return view('laporan.rekap-cod', ['rekap' => $service->rekapCod()]);
     }
+
+    // O3: persentase paket terkirim dan gagal per kurir
+    public function performaKurir(LaporanRequest $request, LaporanService $service)
+    {
+        $mulai = $request->mulai();
+        $akhir = $request->akhir();
+
+        return view('laporan.performa-kurir', [
+            'mulai'  => $mulai,
+            'akhir'  => $akhir,
+            'performa' => $service->performaKurir($mulai, $akhir),
+        ]);
+    }
 }

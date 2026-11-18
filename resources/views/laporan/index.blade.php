@@ -14,13 +14,14 @@
     $grafikZona = [
         'jenis' => 'bar', 'judul' => 'Pendapatan per zona (Rp)',
         'label' => $pendapatan->map(fn ($z) => 'Zona '.$z['zona'])->all(),
-        'data' => $pendapatan->map(fn ($z) => $z['ongkir'] + $z['biaya_cod'])->all(),
+        'data' => $pendapatan->map(fn ($z) => $z['total'])->all(),
     ];
 @endphp
 
 <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
     <span class="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white">Pengiriman dan Pendapatan</span>
     <a href="{{ route('laporan.rekap-cod') }}" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Rekap COD</a>
+    <a href="{{ route('laporan.performa-kurir') }}" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Performa Kurir</a>
 </div>
 
 <form method="GET" class="mb-6 flex flex-wrap items-end gap-2">
@@ -57,11 +58,11 @@
     </div>
 </div>
 
-<h2 class="mb-2 font-semibold">Pendapatan per zona <span class="text-sm font-normal text-slate-500">(ongkir + biaya COD, semua paket yang masuk pada periode)</span></h2>
+<h2 class="mb-2 font-semibold">Pendapatan per zona <span class="text-sm font-normal text-slate-500">(ongkir + biaya COD + asuransi, semua paket yang masuk pada periode)</span></h2>
 <div class="mb-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
     <table class="min-w-full divide-y divide-slate-200 text-sm">
         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr><th class="px-4 py-3 text-left">Zona</th><th class="px-4 py-3 text-right">Paket</th><th class="px-4 py-3 text-right">Ongkir</th><th class="px-4 py-3 text-right">Biaya COD</th><th class="px-4 py-3 text-right">Pendapatan</th></tr>
+            <tr><th class="px-4 py-3 text-left">Zona</th><th class="px-4 py-3 text-right">Paket</th><th class="px-4 py-3 text-right">Ongkir</th><th class="px-4 py-3 text-right">Biaya COD</th><th class="px-4 py-3 text-right">Asuransi</th><th class="px-4 py-3 text-right">Pendapatan</th></tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
             @foreach ($pendapatan as $z)
@@ -70,7 +71,8 @@
                     <td class="px-4 py-3 text-right tabular-nums">{{ $z['jumlah'] }}</td>
                     <td class="px-4 py-3 text-right tabular-nums">{{ $rp($z['ongkir']) }}</td>
                     <td class="px-4 py-3 text-right tabular-nums">{{ $rp($z['biaya_cod']) }}</td>
-                    <td class="px-4 py-3 text-right font-medium tabular-nums">{{ $rp($z['ongkir'] + $z['biaya_cod']) }}</td>
+                    <td class="px-4 py-3 text-right tabular-nums">{{ $rp($z['biaya_asuransi']) }}</td>
+                    <td class="px-4 py-3 text-right font-medium tabular-nums">{{ $rp($z['total']) }}</td>
                 </tr>
             @endforeach
             <tr class="bg-slate-50 font-semibold">
@@ -78,7 +80,8 @@
                 <td class="px-4 py-3 text-right tabular-nums">{{ $pendapatan->sum('jumlah') }}</td>
                 <td class="px-4 py-3 text-right tabular-nums">{{ $rp($pendapatan->sum('ongkir')) }}</td>
                 <td class="px-4 py-3 text-right tabular-nums">{{ $rp($pendapatan->sum('biaya_cod')) }}</td>
-                <td class="px-4 py-3 text-right tabular-nums">{{ $rp($pendapatan->sum('ongkir') + $pendapatan->sum('biaya_cod')) }}</td>
+                <td class="px-4 py-3 text-right tabular-nums">{{ $rp($pendapatan->sum('biaya_asuransi')) }}</td>
+                <td class="px-4 py-3 text-right tabular-nums">{{ $rp($pendapatan->sum('total')) }}</td>
             </tr>
         </tbody>
     </table>
