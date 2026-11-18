@@ -34,4 +34,183 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Web tidak punya mode gelap, jadi dimatikan agar tampilan sama */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+/**
+ * Gaya aplikasi kurir, disamakan dengan tampilan web
+ * (latar slate-50, kartu putih bergaris slate-200, tombol brand, sudut membulat).
+ * Letakkan di bagian paling bawah global.scss.
+ */
+
+/* ---- Halaman dan header ---- */
+ion-content {
+  --background: var(--ion-background-color);
+}
+
+ion-toolbar {
+  --border-width: 0 0 1px 0;
+  --border-color: var(--ion-border-color);
+}
+
+ion-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* hilangkan bayangan bawaan header Android, web memakai garis tipis saja */
+ion-header.header-md::after {
+  background-image: none;
+}
+
+/* ---- Tombol (web: rounded-lg, bg-brand-600, hover brand-700) ---- */
+ion-button {
+  --border-radius: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 15px;
+  min-height: 44px;
+}
+
+ion-button[size='small'] {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+ion-button:not([fill]):not([color]) {
+  --background: var(--brand-600);
+  --background-hover: var(--brand-700);
+  --background-activated: var(--brand-700);
+  --background-hover-opacity: 1;
+  --box-shadow: none;
+}
+
+ion-button[fill='outline'] {
+  --border-color: #cbd5e1;
+  --color: var(--ion-text-color);
+  --border-width: 1px;
+}
+
+/* ---- Input (web: border-slate-300, rounded-lg) ---- */
+ion-input {
+  --border-radius: 8px;
+  --border-color: #cbd5e1;
+  --highlight-color-focused: var(--brand-600);
+  --background: #ffffff;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-height: 52px;
+}
+
+ion-input .label-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---- Daftar paket: tiap item tampil sebagai kartu ---- */
+ion-list {
+  background: transparent;
+  padding: 12px 16px;
+}
+
+ion-item {
+  --background: #ffffff;
+  --inner-border-width: 0;
+  --padding-start: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+ion-item ion-label h2 {
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+ion-item ion-label p {
+  color: #64748b;
+}
+
+/* ---- Badge (web: pil kecil) ---- */
+ion-badge {
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---- Tab bawah ---- */
+ion-tab-bar {
+  border-top: 1px solid #e2e8f0;
+  --border: 0;
+}
+
+ion-tab-button {
+  font-size: 11px;
+  --color-selected: var(--brand-600);
+}
+
+ion-tab-button.tab-selected ion-label {
+  font-weight: 600;
+}
+
+/* ---- Kartu: stat-card, total COD, kotak COD di detail ----
+ * Selector memakai [class] supaya menang atas gaya bawaan tiap halaman
+ * (yang punya spesifisitas lebih tinggi karena enkapsulasi Angular). */
+ion-content .kartu[class],
+ion-content .total[class],
+ion-content .cod[class] {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+ion-content .kartu .label,
+ion-content .total .label {
+  color: #64748b;
+  font-size: 13px;
+}
+
+ion-content .kartu .nilai,
+ion-content .total .nilai {
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+/* ---- Teks bantu ---- */
+.sapa h2,
+.identitas h2 {
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.sapa p,
+.identitas p,
+.sub,
+.catatan,
+.info,
+.kosong {
+  color: #64748b;
+}
+
+/* judul di halaman login (web: teks brand-700 tebal) */
+.kotak h1 {
+  color: var(--brand-700);
+  font-weight: 700;
+}
+
+/* pesan galat tampil sebagai kotak merah lembut seperti notifikasi web */
+ion-content .galat[class] {
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
