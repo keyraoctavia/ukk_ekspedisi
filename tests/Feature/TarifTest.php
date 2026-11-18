@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Paket;
 use App\Models\TarifZona;
 use App\Models\User;
+use App\Models\TarifRiwayat;
 use Database\Seeders\TarifZonaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -49,5 +50,18 @@ class TarifTest extends TestCase
         $this->actingAs($manajer)->put('/tarif/1', ['tarif_per_kg' => 0])->assertSessionHasErrors('tarif_per_kg');
         $this->actingAs($manajer)->put('/tarif/1', ['tarif_per_kg' => 'abc'])->assertSessionHasErrors('tarif_per_kg');
         $this->assertSame(8000, (int) TarifZona::find(1)->tarif_per_kg);
+    }
+
+    public function test_perubahan_tarif_tercatat_di_riwayat(): void
+    {
+    $manajer = User::factory()->manajer()->create();
+
+    $this->actingAs($manajer)->put('/tarif/1', ['tarif_per_kg' => 9000]);
+    $this->actingAs($manajer)->put('/tarif/1', ['tarif_per_kg' => 9000]);   // sama: tidak dicatat
+
+    $this->assertSame(1, TarifRiwayat::count());
+    $r = TarifRiwayat::first();
+    $this->assertSame([1, 8000, 9000, $manajer->id],
+        [$r->zona, $r->tarif_lama, $r->tarif_baru, $r->diubah_oleh]);
     }
 }
