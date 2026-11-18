@@ -11,4 +11,11 @@ export interface Profil {
 export interface RespLogin {
   token: string; wajib_ganti_password: boolean; kurir: { kode: string; nama: string };
 }
+
 export const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
+
+export const labelStatus = (s: string): string =>
+  (({
+    diterima: 'Diterima', transit: 'Transit', dikirim: 'Dikirim',
+    terkirim: 'Terkirim', gagal_kirim: 'Gagal Kirim', retur: 'Retur',
+  }) as Record<string, string>)[s] ?? s;
