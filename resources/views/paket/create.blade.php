@@ -11,6 +11,11 @@
           cod: @js((bool) old('cod')),
           nilaiCod: @js(old('nilai_cod', '')),
           zonaManual: @js(old('zona_manual', '')),
+          panjang: @js(old('panjang', '')),
+          lebar: @js(old('lebar', '')),
+          tinggi: @js(old('tinggi', '')),
+          asuransi: @js((bool) old('asuransi')),
+          nilaiBarang: @js(old('nilai_barang', '')),
           perluManual: @js(session('kode_galat') === 'ZONA_PERLU_MANUAL'),
           hasil: null, memuat: false, galat: '', timer: null, kirim: false,
 
@@ -29,6 +34,8 @@
                       body: JSON.stringify({
                           kota_tujuan: this.kota, berat_aktual: this.berat, layanan: this.layanan,
                           nilai_cod: this.cod ? this.nilaiCod : null, zona_manual: this.zonaManual || null,
+                          panjang: this.panjang, lebar: this.lebar, tinggi: this.tinggi,
+                          asuransi: this.asuransi, nilai_barang: this.asuransi ? this.nilaiBarang : null,
                       }),
                   });
                   const data = await res.json();
@@ -116,6 +123,22 @@
                 </div>
             </div>
 
+            {{-- O1: dimensi untuk berat volumetrik --}}
+            <div class="mt-4">
+                <p class="mb-1 text-sm font-medium">Dimensi paket (cm) <span class="text-xs font-normal text-slate-500">opsional, untuk berat volumetrik</span></p>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    @foreach (['panjang' => 'Panjang', 'lebar' => 'Lebar', 'tinggi' => 'Tinggi'] as $kolom => $label)
+                        <div>
+                            <label for="{{ $kolom }}" class="mb-1 block text-xs text-slate-500">{{ $label }}</label>
+                            <input id="{{ $kolom }}" name="{{ $kolom }}" inputmode="decimal" x-model="{{ $kolom }}" @input="hitung()"
+                                   class="w-full rounded-lg border {{ $errors->has($kolom) ? 'border-red-500' : 'border-slate-300' }} px-3 py-2 text-sm">
+                            @error($kolom)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-1 text-xs text-slate-500">Berat volumetrik = panjang × lebar × tinggi ÷ 6000. Dipakai bila lebih besar dari berat aktual. Isi ketiganya atau kosongkan semua.</p>
+            </div>
+
             {{-- Zona manual: muncul hanya bila layanan zona tidak memberi hasil --}}
             <div x-show="perluManual" x-cloak class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
                 <p class="text-sm text-amber-900"
@@ -146,6 +169,21 @@
                 <p class="mt-1 text-xs text-slate-500">Biaya COD 2% (min. Rp2.000) dibayar pengirim di loket.</p>
             </div>
         </div>
+
+        {{-- O2: Asuransi --}}
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <label class="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="asuransi" value="1" x-model="asuransi" @change="hitung()" class="rounded border-slate-300">
+                Tambah asuransi (0,5% dari nilai barang)
+            </label>
+            <div x-show="asuransi" x-cloak class="mt-4 max-w-xs">
+                <label for="nilai_barang" class="mb-1 block text-sm font-medium">Nilai barang (Rp) <span class="text-red-600">*</span></label>
+                <input id="nilai_barang" name="nilai_barang" type="number" min="1" x-model="nilaiBarang" @input="hitung()"
+                       class="w-full rounded-lg border {{ $errors->has('nilai_barang') ? 'border-red-500' : 'border-slate-300' }} px-3 py-2 text-sm">
+                @error('nilai_barang')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                <p class="mt-1 text-xs text-slate-500">Biaya asuransi 0,5% dari nilai barang dibayar pengirim di loket.</p>
+            </div>
+        </div>
     </div>
 
     {{-- Pratinjau biaya --}}
@@ -161,12 +199,18 @@
                     <dd x-text="hasil && hasil.zona ? ('Zona ' + hasil.zona + (hasil.zona_manual ? ' (manual)' : '')) : '-'"></dd></div>
                 <div class="flex justify-between"><dt class="text-slate-500">Tarif per kg</dt>
                     <dd class="tabular-nums" x-text="hasil && hasil.tarif_per_kg ? rupiah(hasil.tarif_per_kg) : '-'"></dd></div>
+                <div x-show="hasil && hasil.berat_volumetrik !== null" class="flex justify-between"><dt class="text-slate-500">Berat volumetrik</dt>
+                    <dd class="tabular-nums" x-text="hasil && hasil.berat_volumetrik !== null ? (hasil.berat_volumetrik + ' kg') : '-'"></dd></div>
+                <div x-show="hasil && hasil.berat_volumetrik !== null" class="flex justify-between"><dt class="text-slate-500">Dasar berat</dt>
+                    <dd x-text="hasil ? (hasil.dasar_berat === 'volumetrik' ? 'Volumetrik' : 'Aktual') : '-'"></dd></div>
                 <div class="flex justify-between"><dt class="text-slate-500">Berat ditagih</dt>
                     <dd class="tabular-nums" x-text="hasil ? (hasil.berat_tagih + ' kg') : '-'"></dd></div>
                 <div class="flex justify-between"><dt class="text-slate-500">Ongkir</dt>
                     <dd class="tabular-nums" x-text="hasil && hasil.ongkir !== null ? rupiah(hasil.ongkir) : '-'"></dd></div>
                 <div class="flex justify-between"><dt class="text-slate-500">Biaya COD</dt>
                     <dd class="tabular-nums" x-text="hasil ? rupiah(hasil.biaya_cod) : '-'"></dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Biaya asuransi</dt>
+                    <dd class="tabular-nums" x-text="hasil ? rupiah(hasil.biaya_asuransi) : '-'"></dd></div>
                 <div class="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total di loket</dt>
                     <dd class="tabular-nums" x-text="hasil && hasil.total_bayar_loket !== null ? rupiah(hasil.total_bayar_loket) : '-'"></dd></div>
             </dl>

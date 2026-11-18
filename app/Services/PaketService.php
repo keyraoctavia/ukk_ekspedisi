@@ -22,9 +22,21 @@ class PaketService
     // Hitung zona dan biaya. Dipakai pratinjau di form dan penyimpanan, supaya hasilnya selalu sama /
     public function hitung(array $d): array
     {
-        $berat    = $this->ongkir->beratTagih((float) $d['berat_aktual']);
+        $aktual   = (float) $d['berat_aktual'];
         $layanan  = Layanan::from($d['layanan']);
         $nilaiCod = (int) ($d['nilai_cod'] ?? 0);
+
+        // O1: berat volumetrik (hanya bila panjang, lebar, tinggi terisi lengkap)
+        $volumetrik = $this->ongkir->beratVolumetrik(
+            $this->angka($d['panjang'] ?? null),
+            $this->angka($d['lebar'] ?? null),
+            $this->angka($d['tinggi'] ?? null),
+        );
+        $berat = $this->ongkir->beratTagih($aktual, $volumetrik);
+
+        // O2: asuransi opsional
+        $nilaiBarang   = ! empty($d['asuransi']) ? (int) ($d['nilai_barang'] ?? 0) : 0;
+        $biayaAsuransi = $this->ongkir->biayaAsuransi($nilaiBarang);
 
         $hasil  = $this->pusat->cariZona($d['kota_tujuan']);
         $zona   = $hasil['zona'];
@@ -41,10 +53,13 @@ class PaketService
             'zona_manual'       => $manual,
             'perlu_zona_manual' => $zona === null,
             'alasan'            => $hasil['alasan'],
+            'berat_volumetrik'  => $volumetrik,
+            'dasar_berat'       => $this->ongkir->dasarBerat($aktual, $volumetrik),
             'berat_tagih'       => $berat,
             'tarif_per_kg'      => null,
             'ongkir'            => null,
             'biaya_cod'         => $this->ongkir->biayaCod($nilaiCod),
+            'biaya_asuransi'    => $biayaAsuransi,
             'total_bayar_loket' => null,
         ];
 
@@ -58,13 +73,14 @@ class PaketService
         return array_merge($hasilDasar, [
             'tarif_per_kg'      => $tarif,
             'ongkir'            => $ongkir,
-            'total_bayar_loket' => $ongkir + $hasilDasar['biaya_cod'],
+            'total_bayar_loket' => $ongkir + $hasilDasar['biaya_cod'] + $biayaAsuransi,
         ]);
     }
 
     public function buat(array $d, User $admin): Paket
     {
-        $d['nilai_cod'] = ! empty($d['cod']) ? (int) $d['nilai_cod'] : 0;
+        $d['nilai_cod']    = ! empty($d['cod']) ? (int) $d['nilai_cod'] : 0;
+        $d['nilai_barang'] = ! empty($d['asuransi']) ? (int) ($d['nilai_barang'] ?? 0) : 0;
 
         // panggilan HTTP dilakukan SEBELUM transaksi supaya koneksi database tidak tertahan
         $h = $this->hitung($d);
@@ -75,6 +91,7 @@ class PaketService
 
         return DB::transaction(function () use ($d, $admin, $h) {
             $hari = now();
+            $adaDimensi = $h['berat_volumetrik'] !== null;
 
             $paket = Paket::create([
                 'no_resi'                 => $this->resi->berikutnya($hari),
@@ -88,12 +105,19 @@ class PaketService
                 'zona_manual'             => $h['zona_manual'],
                 'berat_aktual'            => $d['berat_aktual'],
                 'berat_tagih'             => $h['berat_tagih'],
+                'panjang'                 => $adaDimensi ? $d['panjang'] : null,
+                'lebar'                   => $adaDimensi ? $d['lebar'] : null,
+                'tinggi'                  => $adaDimensi ? $d['tinggi'] : null,
+                'berat_volumetrik'        => $h['berat_volumetrik'],
                 'layanan'                 => $d['layanan'],
                 'tarif_per_kg_saat_input' => $h['tarif_per_kg'],   // snapshot harga
                 'ongkir'                  => $h['ongkir'],
                 'cod'                     => $d['nilai_cod'] > 0,
                 'nilai_cod'               => $d['nilai_cod'],
                 'biaya_cod'               => $h['biaya_cod'],
+                'asuransi'                => $d['nilai_barang'] > 0,
+                'nilai_barang'            => $d['nilai_barang'],
+                'biaya_asuransi'          => $h['biaya_asuransi'],
                 'status'                  => StatusPaket::Diterima,
                 'dicatat_oleh'            => $admin->id,
             ]);
@@ -109,5 +133,10 @@ class PaketService
 
             return $paket;
         });
+    }
+
+    private function angka(mixed $nilai): ?float
+    {
+        return is_numeric($nilai) ? (float) $nilai : null;
     }
 }
