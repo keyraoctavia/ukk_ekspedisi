@@ -6,6 +6,7 @@ use App\Enums\StatusPaket;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HitungOngkirRequest;
 use App\Http\Requests\StorePaketRequest;
+use App\Http\Requests\LengkapiBeratRequest;
 use App\Models\Paket;
 use App\Models\Pelanggan;
 use App\Services\PaketService;
@@ -67,5 +68,20 @@ class PaketController extends Controller
         $paket->load('pengirim');
 
         return view('paket.struk', compact('paket'));
+    }
+
+    public function berat(Paket $paket)
+    {
+    abort_unless($paket->perlu_verifikasi, 404);
+
+    return view('paket.berat', compact('paket'));
+    }
+
+    public function simpanBerat(LengkapiBeratRequest $request, Paket $paket, PaketService $service)
+    {
+    $service->lengkapiBerat($paket, (float) $request->berat_aktual);
+
+    return redirect()->route('paket.show', $paket)
+        ->with('sukses', 'Berat dilengkapi dan ongkir sudah dihitung.');
     }
 }

@@ -72,6 +72,8 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
         // Status paket
         Route::post('/paket/{paket}/transit', [StatusPaketController::class, 'transit'])->name('paket.transit');
         Route::post('/paket/{paket}/retur', [StatusPaketController::class, 'retur'])->name('paket.retur');
+        Route::get('/paket/{paket}/berat', [PaketController::class, 'berat'])->name('paket.berat');
+Route::put('/paket/{paket}/berat', [PaketController::class, 'simpanBerat'])->name('paket.berat.simpan');
 
         // Penugasan kurir
         Route::get('/penugasan', [PenugasanController::class, 'index'])->name('penugasan.index');

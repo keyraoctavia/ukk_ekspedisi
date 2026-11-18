@@ -135,6 +135,29 @@ class PaketService
         });
     }
 
+    public function lengkapiBerat(Paket $paket, float $berat): Paket
+    {
+    return DB::transaction(function () use ($paket, $berat) {
+        $p = Paket::whereKey($paket->id)->lockForUpdate()->firstOrFail();
+
+        if (! $p->perlu_verifikasi) {
+            throw new AturanBisnisDilanggar('Berat paket ini sudah lengkap.', 'BERAT_SUDAH_ADA');
+        }
+
+        $tarif      = (int) ($p->tarif_per_kg_saat_input ?? TarifZona::findOrFail($p->zona)->tarif_per_kg);
+        $beratTagih = $this->ongkir->beratTagih($berat);
+
+        $p->update([
+            'berat_aktual'     => $berat,
+            'berat_tagih'      => $beratTagih,
+            'ongkir'           => $this->ongkir->ongkir($tarif, $beratTagih, $p->layanan),
+            'perlu_verifikasi' => false,
+        ]);
+
+        return $p;
+    });
+    }
+
     private function angka(mixed $nilai): ?float
     {
         return is_numeric($nilai) ? (float) $nilai : null;

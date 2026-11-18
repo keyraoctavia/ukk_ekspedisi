@@ -56,6 +56,9 @@
                         <dt class="text-slate-500">Berat</dt>
                         <dd>
                             {{ $paket->berat_aktual ?? '-' }} kg (ditagih {{ $paket->berat_tagih ?? '-' }} kg)
+                            @if ($paket->perlu_verifikasi)
+                            <a href="{{ route('paket.berat', $paket) }}" class="ml-1 text-xs text-brand-600 underline">Lengkapi berat</a>
+                            @endif
                             @if ($paket->berat_volumetrik !== null)
                                 <span class="block text-xs text-slate-400">volumetrik {{ $paket->berat_volumetrik }} kg · dimensi {{ rtrim(rtrim($paket->panjang, '0'), '.') }} × {{ rtrim(rtrim($paket->lebar, '0'), '.') }} × {{ rtrim(rtrim($paket->tinggi, '0'), '.') }} cm</span>
                             @endif
