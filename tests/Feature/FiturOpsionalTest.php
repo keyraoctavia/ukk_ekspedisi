@@ -133,4 +133,30 @@ class FiturOpsionalTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->get('/laporan/performa-kurir')->assertForbidden();
     }
+
+    public function test_admin_melengkapi_berat_paket_perlu_verifikasi(): void
+        {
+    $paket = Paket::factory()->create([
+        'zona' => 2, 'tarif_per_kg_saat_input' => 12000,
+        'berat_aktual' => null, 'berat_tagih' => null, 'ongkir' => null, 'perlu_verifikasi' => true,
+    ]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put("/paket/{$paket->id}/berat", ['berat_aktual' => '2,5'])
+        ->assertRedirect(route('paket.show', $paket));
+
+    $p = $paket->fresh();
+    $this->assertSame(3, (int) $p->berat_tagih);       // 2,5 kg dibulatkan ke atas
+    $this->assertSame(36000, (int) $p->ongkir);        // 3 x 12.000
+    $this->assertFalse($p->perlu_verifikasi);
+    }
+
+    public function test_manajer_tidak_boleh_melengkapi_berat(): void
+    {
+    $paket = Paket::factory()->create(['perlu_verifikasi' => true, 'berat_aktual' => null, 'ongkir' => null]);
+
+    $this->actingAs(User::factory()->manajer()->create())
+        ->put("/paket/{$paket->id}/berat", ['berat_aktual' => '2'])
+        ->assertForbidden();
+    }
 }
