@@ -17,7 +17,13 @@
                         <h2 class="text-lg font-semibold">{{ $paket->no_resi }}</h2>
                         <p class="text-sm text-slate-500">Masuk {{ $paket->tanggal_masuk->format('d M Y') }}</p>
                     </div>
-                    <x-badge-status :status="$paket->status" />
+                    <div class="flex items-center gap-2">
+                        {{-- O4: penanda tertahan di Transit --}}
+                        @if ($paket->sedangTertahan())
+                            <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Tertahan {{ $paket->lamaTransitHari() }} hari</span>
+                        @endif
+                        <x-badge-status :status="$paket->status" />
+                    </div>
                 </div>
 
                 <dl class="grid gap-3 text-sm sm:grid-cols-2">
@@ -48,7 +54,12 @@
                     </div>
                     <div>
                         <dt class="text-slate-500">Berat</dt>
-                        <dd>{{ $paket->berat_aktual ?? '-' }} kg (ditagih {{ $paket->berat_tagih ?? '-' }} kg)</dd>
+                        <dd>
+                            {{ $paket->berat_aktual ?? '-' }} kg (ditagih {{ $paket->berat_tagih ?? '-' }} kg)
+                            @if ($paket->berat_volumetrik !== null)
+                                <span class="block text-xs text-slate-400">volumetrik {{ $paket->berat_volumetrik }} kg · dimensi {{ rtrim(rtrim($paket->panjang, '0'), '.') }} × {{ rtrim(rtrim($paket->lebar, '0'), '.') }} × {{ rtrim(rtrim($paket->tinggi, '0'), '.') }} cm</span>
+                            @endif
+                        </dd>
                     </div>
                     <div>
                         <dt class="text-slate-500">Kurir</dt>
@@ -65,6 +76,12 @@
                         <dt class="text-slate-500">COD</dt>
                         <dd>
                             {{ $paket->cod ? $rp($paket->nilai_cod) . ' (biaya ' . $rp($paket->biaya_cod) . ')' : 'Bukan COD' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-slate-500">Asuransi</dt>
+                        <dd>
+                            {{ $paket->asuransi ? $rp($paket->nilai_barang) . ' (biaya ' . $rp($paket->biaya_asuransi) . ')' : 'Tanpa asuransi' }}
                         </dd>
                     </div>
                 </dl>

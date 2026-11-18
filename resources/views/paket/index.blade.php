@@ -18,6 +18,10 @@
                 @endforeach
             </select>
         </div>
+        <label class="flex items-center gap-2 pb-2 text-sm">
+            <input type="checkbox" name="tertahan" value="1" @checked(request()->boolean('tertahan')) class="rounded border-slate-300">
+            Tertahan di Transit &gt; 3 hari
+        </label>
         <x-button type="submit" variant="secondary">Cari</x-button>
     </form>
 
@@ -51,7 +55,10 @@
                     <td class="px-4 py-3">{{ $p->pengirim?->nama }}</td>
                     <td class="px-4 py-3">{{ $p->penerima_nama }}</td>
                     <td class="px-4 py-3">{{ $p->kota_tujuan }}</td>
-                    <td class="px-4 py-3"><x-badge-status :status="$p->status" /></td>
+                    <td class="px-4 py-3">
+                        <x-badge-status :status="$p->status" />
+                        @if ($p->sedangTertahan())<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Tertahan {{ $p->lamaTransitHari() }} hari</span>@endif
+                    </td>
                     <td class="px-4 py-3 text-right tabular-nums">{{ $p->ongkir !== null ? 'Rp'.number_format($p->ongkir, 0, ',', '.') : '-' }}</td>
                     <td class="px-4 py-3 text-right">
                         <a href="{{ route('paket.show', $p) }}" class="rounded-lg border border-slate-300 px-3 py-1 text-xs hover:bg-slate-50">Detail</a>

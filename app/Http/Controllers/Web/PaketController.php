@@ -18,12 +18,15 @@ class PaketController extends Controller
         $status = StatusPaket::tryFrom((string) $request->status);
 
         $daftar = Paket::with(['pengirim', 'kurir.user'])
+            // O4: waktu masuk Transit, dimuat sekali supaya penanda "tertahan" tidak N+1
+            ->withMax(['riwayat as transit_sejak' => fn ($q) => $q->where('status_baru', 'transit')], 'waktu')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $kata = $request->q;
                 $query->where(fn ($w) => $w->where('no_resi', 'like', "%{$kata}%")
                     ->orWhere('penerima_nama', 'like', "%{$kata}%"));
             })
             ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->when($request->boolean('tertahan'), fn ($query) => $query->tertahan())
             ->latest('id')
             ->paginate(10)
             ->withQueryString();

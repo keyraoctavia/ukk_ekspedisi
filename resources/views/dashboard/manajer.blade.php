@@ -5,7 +5,7 @@
 @php $rp = fn ($n) => 'Rp'.number_format((int) $n, 0, ',', '.'); @endphp
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <x-stat-card label="Paket masuk bulan ini" :nilai="$masukBulanIni" />
-    <x-stat-card label="Pendapatan bulan ini" :nilai="$rp($pendapatan)" keterangan="Ongkir + biaya COD" />
+    <x-stat-card label="Pendapatan bulan ini" :nilai="$rp($pendapatan)" keterangan="Ongkir + biaya COD + asuransi" />
     <x-stat-card label="COD belum disetor" :nilai="$rp($codBelum)" keterangan="Semua kurir" />
     <x-stat-card label="Paket pernah gagal kirim" :nilai="$gagalKirim" keterangan="Status saat ini: Gagal Kirim" />
 </div>

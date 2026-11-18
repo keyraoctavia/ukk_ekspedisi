@@ -23,6 +23,7 @@ class DashboardService
             'masukHariIni' => Paket::whereDate('tanggal_masuk', today())->count(),
             'gagalKirim'   => Paket::where('status', 'gagal_kirim')->count(),
             'transit'      => Paket::where('status', 'transit')->count(),
+            'tertahan'     => Paket::tertahan()->count(),   // O4: Transit lebih dari 3 hari
             'dikirim'      => Paket::where('status', 'dikirim')->count(),
             'codBelum'     => (int) Paket::where('cod', true)->where('status', 'terkirim')->whereNull('disetor_pada')->sum('nilai_cod'),
             'grafikHarian' => [
@@ -41,7 +42,7 @@ class DashboardService
 
         return [
             'masukBulanIni'   => array_sum($status),
-            'pendapatan'      => (int) ($zona->sum('ongkir') + $zona->sum('biaya_cod')),
+            'pendapatan'      => (int) $zona->sum('total'),   // ongkir + biaya COD + asuransi
             'codBelum'        => (int) Paket::where('cod', true)->where('status', 'terkirim')->whereNull('disetor_pada')->sum('nilai_cod'),
             'gagalKirim'      => $status['gagal_kirim'],
             'grafikStatus'    => [
@@ -53,7 +54,7 @@ class DashboardService
             'grafikZona'      => [
                 'jenis' => 'bar', 'judul' => 'Pendapatan per zona bulan ini (Rp)',
                 'label' => $zona->map(fn ($z) => 'Zona '.$z['zona'])->all(),
-                'data' => $zona->map(fn ($z) => $z['ongkir'] + $z['biaya_cod'])->all(),
+                'data' => $zona->map(fn ($z) => $z['total'])->all(),
             ],
         ];
     }
