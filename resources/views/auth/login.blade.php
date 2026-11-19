@@ -4,7 +4,10 @@
 @section('konten')
 <div class="flex min-h-screen items-center justify-center px-4">
     <div class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h1 class="mb-4 text-center text-xl font-semibold text-brand-700">Priangan Kilat Express</h1>
+        <div class="mb-5 flex flex-col items-center gap-2">
+            <img src="{{ asset('logo.svg') }}" alt="Logo Priangan Kilat Express" class="size-16">
+            <h1 class="text-center text-xl font-semibold text-brand-700">Priangan Kilat Express</h1>
+        </div>
 
         <form method="POST" action="{{ route('login.proses') }}" x-data="{ kirim: false }" @submit="kirim = true" class="space-y-4">
             @csrf

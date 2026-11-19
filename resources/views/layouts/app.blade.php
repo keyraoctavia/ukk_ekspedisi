@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('judul', 'Dashboard') — {{ config('app.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
@@ -12,7 +15,10 @@
     <div x-show="terbuka" x-cloak class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="terbuka=false"></div>
     <aside :class="terbuka ? 'translate-x-0' : '-translate-x-full'"
            class="fixed inset-y-0 left-0 z-40 w-64 border-r bg-white transition-transform lg:static lg:translate-x-0">
-        <div class="px-5 py-4 text-lg font-semibold text-brand-700">Priangan Kilat Express</div>
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 py-4">
+            <img src="{{ asset('logo.svg') }}" alt="" class="size-9 shrink-0">
+            <span class="text-base font-semibold leading-tight text-brand-700">Priangan Kilat Express</span>
+        </a>
         @include('layouts.menu')
         <div class="px-5 py-3 text-xs text-slate-500">Peran: {{ ucfirst(auth()->user()->peran->value) }}</div>
     </aside>

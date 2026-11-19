@@ -6,6 +6,7 @@
 
 <div class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="border-b border-dashed pb-4 text-center">
+        <img src="{{ asset('logo.svg') }}" alt="" class="mx-auto mb-2 size-12">
         <p class="text-lg font-semibold">Priangan Kilat Express</p>
         <p class="text-xs text-slate-500">Struk penerimaan paket</p>
         <p class="mt-3 text-xl font-bold tracking-wide">{{ $paket->no_resi }}</p>

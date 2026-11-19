@@ -3,7 +3,10 @@
 
 @section('konten')
 <div class="mx-auto max-w-xl px-4 py-10">
-    <h1 class="mb-1 text-center text-xl font-semibold text-brand-700">Priangan Kilat Express</h1>
+    <div class="mb-2 flex flex-col items-center gap-2">
+        <img src="{{ asset('logo.svg') }}" alt="Logo Priangan Kilat Express" class="size-16">
+        <h1 class="text-center text-xl font-semibold text-brand-700">Priangan Kilat Express</h1>
+    </div>
     <p class="mb-6 text-center text-sm text-slate-500">Cek status paket Anda</p>
 
     <form method="GET" action="{{ route('tracking.index') }}" class="flex gap-2">
