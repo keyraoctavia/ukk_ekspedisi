@@ -57,8 +57,13 @@
         {{-- Pengirim --}}
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="mb-4 font-semibold">Pengirim</h2>
-            <label for="pengirim_id" class="mb-1 block text-sm font-medium">Pelanggan <span class="text-red-600">*</span></label>
-            <select id="pengirim_id" name="pengirim_id"
+            <div class="mb-1 flex items-center justify-between">
+                <label for="pengirim_id" class="block text-sm font-medium">Pelanggan <span class="text-red-600">*</span></label>
+                <button type="button" @click="$dispatch('buka-pelanggan')"
+                        class="text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline">+ Pelanggan baru</button>
+            </div>
+            <select id="pengirim_id" name="pengirim_id" x-ref="pengirim"
+                    @pelanggan-baru.window="$refs.pengirim.add(new Option($event.detail.label, $event.detail.id, true, true))"
                     class="w-full rounded-lg border {{ $errors->has('pengirim_id') ? 'border-red-500' : 'border-slate-300' }} px-3 py-2 text-sm">
                 <option value="">Pilih pelanggan...</option>
                 @foreach ($pelanggan as $p)
@@ -66,9 +71,7 @@
                 @endforeach
             </select>
             @error('pengirim_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-            @if ($pelanggan->isEmpty())
-                <p class="mt-2 text-sm text-amber-700">Belum ada pelanggan. <a class="underline" href="{{ route('pelanggan.create') }}">Tambah pelanggan dulu</a>.</p>
-            @endif
+            <p class="mt-1 text-xs text-slate-500">Pelanggan belum terdaftar? Klik <span class="font-medium">+ Pelanggan baru</span>, tidak perlu pindah halaman.</p>
         </div>
 
         {{-- Penerima --}}
@@ -223,4 +226,58 @@
         </div>
     </div>
 </form>
+
+{{-- Modal tambah pelanggan: tanpa pindah halaman, hasilnya langsung terpilih di form --}}
+<div x-data="{
+        buka: false, nama: '', telepon: '', galat: {}, memuat: false,
+        async simpan() {
+            this.memuat = true; this.galat = {};
+            try {
+                const res = await fetch('{{ route('pelanggan.cepat') }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ nama: this.nama, telepon: this.telepon }),
+                });
+                const data = await res.json();
+                if (res.status === 422) { this.galat = data.errors ?? {}; return; }
+                if (!res.ok) { this.galat = { umum: [data.message ?? 'Gagal menyimpan pelanggan.'] }; return; }
+                this.$dispatch('pelanggan-baru', { id: data.id, label: data.nama + ' (' + data.telepon + ')' });
+                this.buka = false;
+            } catch (e) {
+                this.galat = { umum: ['Tidak dapat terhubung ke server.'] };
+            } finally {
+                this.memuat = false;
+            }
+        },
+     }"
+     @buka-pelanggan.window="buka = true; nama = ''; telepon = ''; galat = {}; $nextTick(() => $refs.nama.focus())"
+     @keydown.escape.window="buka = false">
+    <div x-show="buka" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+         @click.self="buka = false" role="dialog" aria-modal="true" aria-labelledby="judul-pelanggan-baru">
+        <div class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+            <h2 id="judul-pelanggan-baru" class="mb-4 text-lg font-semibold">Pelanggan baru</h2>
+            <form @submit.prevent="simpan()" class="space-y-4" novalidate>
+                <p x-show="galat.umum" x-text="galat.umum && galat.umum[0]" class="text-sm text-red-600"></p>
+                <div>
+                    <label for="pelanggan_nama" class="mb-1 block text-sm font-medium">Nama <span class="text-red-600">*</span></label>
+                    <input id="pelanggan_nama" x-ref="nama" x-model="nama" autocomplete="off"
+                           class="w-full rounded-lg border px-3 py-2 text-sm" :class="galat.nama ? 'border-red-500' : 'border-slate-300'">
+                    <p x-show="galat.nama" x-text="galat.nama && galat.nama[0]" class="mt-1 text-sm text-red-600"></p>
+                </div>
+                <div>
+                    <label for="pelanggan_telepon" class="mb-1 block text-sm font-medium">Telepon <span class="text-red-600">*</span></label>
+                    <input id="pelanggan_telepon" x-model="telepon" inputmode="tel" autocomplete="off"
+                           class="w-full rounded-lg border px-3 py-2 text-sm" :class="galat.telepon ? 'border-red-500' : 'border-slate-300'">
+                    <p x-show="galat.telepon" x-text="galat.telepon && galat.telepon[0]" class="mt-1 text-sm text-red-600"></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" @click="buka = false"
+                            class="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">Batal</button>
+                    <x-button type="submit" x-bind:disabled="memuat">Simpan</x-button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection

@@ -57,6 +57,7 @@ Route::middleware(['auth', 'akun.aktif'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         // Pelanggan
         Route::resource('pelanggan', PelangganController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::post('/pelanggan/cepat', [PelangganController::class, 'storeCepat'])->name('pelanggan.cepat');   // JSON, dipakai form input paket
 
         // Kurir dan akun kurir
         Route::resource('kurir', KurirController::class)->only(['create', 'store', 'edit', 'update']);

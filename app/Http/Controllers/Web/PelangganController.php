@@ -37,6 +37,18 @@ class PelangganController extends Controller
         return redirect()->route('pelanggan.index')->with('sukses','Pelanggan berhasil ditambahkan');
     }
 
+    // Tambah cepat dari form input paket (JSON), tanpa pindah halaman. Validasi sama dengan store().
+    public function storeCepat(StorePelangganRequest $request)
+    {
+        $pelanggan = Pelanggan::create($request->validated());
+
+        return response()->json([
+            'id'      => $pelanggan->id,
+            'nama'    => $pelanggan->nama,
+            'telepon' => $pelanggan->telepon,
+        ], 201);
+    }
+
     public function edit(Pelanggan $pelanggan)
     {
         return view('pelanggan.edit', compact('pelanggan'));
