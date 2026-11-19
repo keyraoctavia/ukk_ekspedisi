@@ -27,18 +27,39 @@
             @csrf
             <h2 class="mb-3 font-semibold">Pilih kurir aktif</h2>
 
+            {{-- Filter kurir menurut zona paket yang sedang dibawa --}}
+            @php
+                $chip = fn ($aktif) => $aktif
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-brand-50';
+            @endphp
+            <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                <span class="text-slate-500">Filter zona:</span>
+                <a href="{{ route('penugasan.create', $paket) }}" class="rounded-full border px-3 py-1 {{ $chip(! $zona) }}">Semua</a>
+                @foreach ([1, 2, 3] as $z)
+                    <a href="{{ route('penugasan.create', ['paket' => $paket, 'zona' => $z]) }}"
+                       class="rounded-full border px-3 py-1 {{ $chip($zona === $z) }}">Zona {{ $z }}{{ (int) $paket->zona === $z ? ' (zona paket ini)' : '' }}</a>
+                @endforeach
+            </div>
+            @if ($zona)
+                <p class="mb-3 text-xs text-slate-500">Menampilkan kurir yang sedang membawa paket Zona {{ $zona }} atau belum membawa paket ({{ $kurir->count() }} dari {{ $jumlahSemua }} kurir aktif).</p>
+            @endif
+
             <div class="space-y-2">
                 @forelse ($kurir as $k)
                     @php $penuh = $k->dikirim_count >= $k->batas_paket; @endphp
                     <label class="flex items-center justify-between rounded-lg border px-4 py-3 text-sm {{ $penuh ? 'border-slate-200 bg-slate-50 text-slate-400' : 'border-slate-300 hover:bg-slate-50' }}">
                         <span class="flex items-center gap-3">
                             <input type="radio" name="kurir_id" value="{{ $k->id }}" @disabled($penuh) @checked(old('kurir_id') == $k->id)>
-                            <span><span class="font-medium">{{ $k->kode }}</span> · {{ $k->user?->nama }}</span>
+                            <span>
+                                <span class="font-medium">{{ $k->kode }}</span> · {{ $k->user?->nama }}
+                                <span class="block text-xs text-slate-400">{{ empty($k->zona_dibawa) ? 'Belum membawa paket' : 'Membawa: Zona '.implode(', ', $k->zona_dibawa) }}</span>
+                            </span>
                         </span>
                         <span class="tabular-nums">{{ $k->dikirim_count }}/{{ $k->batas_paket }} paket{{ $penuh ? ' (penuh)' : '' }}</span>
                     </label>
                 @empty
-                    <p class="text-sm text-slate-500">Belum ada kurir aktif.</p>
+                    <p class="text-sm text-slate-500">{{ $zona ? "Tidak ada kurir yang cocok untuk Zona {$zona}. Coba filter Semua." : 'Belum ada kurir aktif.' }}</p>
                 @endforelse
             </div>
             @error('kurir_id')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
