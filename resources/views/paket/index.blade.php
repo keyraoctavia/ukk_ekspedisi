@@ -57,10 +57,14 @@
                     <td class="px-4 py-3">{{ $p->kota_tujuan }}</td>
                     <td class="px-4 py-3">
                         <x-badge-status :status="$p->status" />
+                        <x-badge-gagal :jumlah="$p->jumlah_gagal_kirim" class="ml-1" />
                         @if ($p->sedangTertahan())<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Tertahan {{ $p->lamaTransitHari() }} hari</span>@endif
                     </td>
                     <td class="px-4 py-3 text-right tabular-nums">{{ $p->ongkir !== null ? 'Rp'.number_format($p->ongkir, 0, ',', '.') : '-' }}</td>
                     <td class="px-4 py-3 text-right">
+                        @if ($p->perlu_verifikasi)
+                            <a href="{{ route('paket.berat', $p) }}" class="mr-1 rounded-lg border border-orange-300 px-3 py-1 text-xs text-orange-800 hover:bg-orange-50">Verifikasi</a>
+                        @endif
                         <a href="{{ route('paket.show', $p) }}" class="rounded-lg border border-slate-300 px-3 py-1 text-xs hover:bg-slate-50">Detail</a>
                     </td>
                 </tr>

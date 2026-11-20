@@ -22,7 +22,13 @@
                         <td class="px-4 py-3">
                             <x-badge-status :status="$p->status" />
                         </td>
-                        <td class="px-4 py-3">{{ $p->jumlah_gagal_kirim }}x</td>
+                        <td class="px-4 py-3">
+                            @if ($p->jumlah_gagal_kirim > 0)
+                                <x-badge-gagal :jumlah="$p->jumlah_gagal_kirim" />
+                            @else
+                                <span class="text-slate-400">-</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3">{{ $p->kurir ? $p->kurir->kode : '-' }}</td>
                         <td class="px-4 py-3 text-right">
                             @if ($p->bolehRetur())

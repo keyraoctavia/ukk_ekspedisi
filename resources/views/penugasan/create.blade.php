@@ -9,10 +9,16 @@
                 <p class="font-semibold">{{ $paket->no_resi }}</p>
                 <p class="text-sm text-slate-500">{{ $paket->penerima_nama }} · {{ $paket->kota_tujuan }}</p>
             </div>
-            <x-badge-status :status="$paket->status" />
+            <div class="flex items-center gap-2">
+                <x-badge-gagal :jumlah="$paket->jumlah_gagal_kirim" />
+                <x-badge-status :status="$paket->status" />
+            </div>
         </div>
         @if ($paket->status->value === 'gagal_kirim')
-            <p class="mt-3 text-sm text-slate-600">Gagal kirim {{ $paket->jumlah_gagal_kirim }} kali. Boleh ditugaskan ke kurir yang sama atau kurir lain.</p>
+            <p class="mt-3 text-sm text-slate-600">
+                Pernah gagal kirim {{ $paket->jumlah_gagal_kirim }} kali. Boleh ditugaskan ke kurir yang sama atau kurir lain.
+                @if ((int) $paket->jumlah_gagal_kirim === 1) Bila gagal sekali lagi, paket harus diretur. @endif
+            </p>
         @endif
     </div>
 

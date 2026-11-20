@@ -3,6 +3,7 @@ export interface Paket {
   penerima_nama: string; penerima_telepon: string; penerima_alamat: string; kota_tujuan: string;
   berat_tagih: number | null; layanan: 'reguler' | 'express';
   cod: boolean; nilai_cod?: number; sudah_disetor?: boolean;
+  jumlah_gagal_kirim: number;     // tanda "pernah gagal N kali kirim"
 }
 export interface Profil {
   kode: string; nama: string; jumlah_dikirim: number;

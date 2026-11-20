@@ -21,6 +21,7 @@ import { Ui } from '../../services/ui';
       .aksi ion-button { margin-bottom: 8px; }
       .info { padding: 0 16px; color: var(--ion-color-medium); }
       .cod { margin: 12px 16px 0; padding: 12px; border-radius: 12px; background: var(--ion-color-light); }
+      .gagal { margin: 12px 16px 0; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ion-color-medium); }
       .galat { color: var(--ion-color-danger); padding: 0 16px; }
       a { color: var(--ion-color-primary); }
     `,
@@ -76,6 +77,15 @@ import { Ui } from '../../services/ui';
         @if (p.cod) {
           <div class="cod">
             <strong>Paket COD.</strong> Tagih dari penerima: <strong>{{ rupiah(p.nilai_cod ?? 0) }}</strong>
+          </div>
+        }
+
+        @if (p.jumlah_gagal_kirim > 0) {
+          <div class="gagal">
+            <ion-badge [color]="p.jumlah_gagal_kirim >= 2 ? 'danger' : 'warning'">
+              Pernah gagal {{ p.jumlah_gagal_kirim }}x kirim
+            </ion-badge>
+            <span>Paket ini pernah gagal diantar. Pastikan penerima bisa ditemui.</span>
           </div>
         }
 

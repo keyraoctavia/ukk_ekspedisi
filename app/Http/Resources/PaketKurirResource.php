@@ -20,6 +20,7 @@ class PaketKurirResource extends JsonResource
             'kota_tujuan'      => $this->kota_tujuan,
             'berat_tagih'      => $this->berat_tagih,
             'layanan'          => $this->layanan->value,
+            'jumlah_gagal_kirim' => (int) $this->jumlah_gagal_kirim,    // tanda "pernah gagal" di APK
             'cod'              => $this->cod,
             'nilai_cod'        => $this->when($this->cod, $this->nilai_cod),
             'sudah_disetor'    => $this->when($this->cod, $this->sudahDisetor()),

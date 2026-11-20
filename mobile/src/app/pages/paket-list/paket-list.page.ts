@@ -51,6 +51,11 @@ type Penyegar = { target?: { complete?: () => void } };
                 @if (p.cod) {
                   <ion-badge color="tertiary">COD {{ rupiah(p.nilai_cod ?? 0) }}</ion-badge>
                 }
+                @if (p.jumlah_gagal_kirim > 0) {
+                  <ion-badge [color]="p.jumlah_gagal_kirim >= 2 ? 'danger' : 'warning'">
+                    Pernah gagal {{ p.jumlah_gagal_kirim }}x kirim
+                  </ion-badge>
+                }
               </p>
             </ion-label>
           </ion-item>
