@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\LaporanService;
 use Database\Seeders\TarifZonaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class FiturOpsionalTest extends TestCase
@@ -136,6 +137,7 @@ class FiturOpsionalTest extends TestCase
 
     public function test_admin_melengkapi_berat_paket_perlu_verifikasi(): void
         {
+    Http::fake();       // Pusat Wilayah tidak memberi zona, jadi zona tersimpan dipertahankan
     $paket = Paket::factory()->create([
         'zona' => 2, 'tarif_per_kg_saat_input' => 12000,
         'berat_aktual' => null, 'berat_tagih' => null, 'ongkir' => null, 'perlu_verifikasi' => true,

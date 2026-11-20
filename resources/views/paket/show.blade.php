@@ -22,9 +22,17 @@
                         @if ($paket->sedangTertahan())
                             <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Tertahan {{ $paket->lamaTransitHari() }} hari</span>
                         @endif
+                        <x-badge-gagal :jumlah="$paket->jumlah_gagal_kirim" />
                         <x-badge-status :status="$paket->status" />
                     </div>
                 </div>
+
+                @if ($paket->perlu_verifikasi)
+                    <div class="mb-4 flex items-center justify-between gap-3 rounded-lg bg-orange-50 px-4 py-3 text-sm text-orange-900">
+                        <span>Berat paket ini kosong, jadi ongkir belum dihitung.</span>
+                        <a href="{{ route('paket.berat', $paket) }}" class="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-orange-700">Verifikasi paket</a>
+                    </div>
+                @endif
 
                 <dl class="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
@@ -57,7 +65,7 @@
                         <dd>
                             {{ $paket->berat_aktual ?? '-' }} kg (ditagih {{ $paket->berat_tagih ?? '-' }} kg)
                             @if ($paket->perlu_verifikasi)
-                            <a href="{{ route('paket.berat', $paket) }}" class="ml-1 text-xs text-brand-600 underline">Lengkapi berat</a>
+                            <a href="{{ route('paket.berat', $paket) }}" class="ml-1 text-xs text-brand-600 underline">Verifikasi paket</a>
                             @endif
                             @if ($paket->berat_volumetrik !== null)
                                 <span class="block text-xs text-slate-400">volumetrik {{ $paket->berat_volumetrik }} kg · dimensi {{ rtrim(rtrim($paket->panjang, '0'), '.') }} × {{ rtrim(rtrim($paket->lebar, '0'), '.') }} × {{ rtrim(rtrim($paket->tinggi, '0'), '.') }} cm</span>

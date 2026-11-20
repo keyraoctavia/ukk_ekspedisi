@@ -135,27 +135,51 @@ class PaketService
         });
     }
 
-    public function lengkapiBerat(Paket $paket, float $berat): Paket
+    // Verifikasi paket yang beratnya kosong (data awal): isi berat, hitung ulang zona, berat tagih, dan ongkir,
+    // lalu hapus penanda perlu verifikasi.
+    public function lengkapiBerat(Paket $paket, float $berat, ?int $zonaManual = null): Paket
     {
-    return DB::transaction(function () use ($paket, $berat) {
-        $p = Paket::whereKey($paket->id)->lockForUpdate()->firstOrFail();
+        // panggilan HTTP ke Pusat Wilayah di luar transaksi (koneksi database tidak ditahan)
+        $hasil = $this->pusat->cariZona($paket->kota_tujuan);
 
-        if (! $p->perlu_verifikasi) {
-            throw new AturanBisnisDilanggar('Berat paket ini sudah lengkap.', 'BERAT_SUDAH_ADA');
-        }
+        return DB::transaction(function () use ($paket, $berat, $zonaManual, $hasil) {
+            $p = Paket::whereKey($paket->id)->lockForUpdate()->firstOrFail();
 
-        $tarif      = (int) ($p->tarif_per_kg_saat_input ?? TarifZona::findOrFail($p->zona)->tarif_per_kg);
-        $beratTagih = $this->ongkir->beratTagih($berat);
+            if (! $p->perlu_verifikasi) {
+                throw new AturanBisnisDilanggar('Paket ini sudah diverifikasi.', 'BERAT_SUDAH_ADA');
+            }
 
-        $p->update([
-            'berat_aktual'     => $berat,
-            'berat_tagih'      => $beratTagih,
-            'ongkir'           => $this->ongkir->ongkir($tarif, $beratTagih, $p->layanan),
-            'perlu_verifikasi' => false,
-        ]);
+            // Zona: 1) dari Pusat Wilayah, 2) pilihan manual Admin, 3) zona yang sudah tersimpan
+            if ($hasil['zona'] !== null) {
+                $zona   = $hasil['zona'];
+                $manual = false;
+            } elseif ($zonaManual !== null) {
+                $zona   = $zonaManual;
+                $manual = true;
+            } else {
+                $zona   = (int) $p->zona;
+                $manual = (bool) $p->zona_manual;
+            }
 
-        return $p;
-    });
+            // Tarif: zona tidak berubah memakai tarif saat paket dicatat, zona berubah memakai tarif zona saat ini
+            $tarif = ($zona === (int) $p->zona && $p->tarif_per_kg_saat_input !== null)
+                ? (int) $p->tarif_per_kg_saat_input
+                : (int) TarifZona::findOrFail($zona)->tarif_per_kg;
+
+            $beratTagih = $this->ongkir->beratTagih($berat);
+
+            $p->update([
+                'zona'                    => $zona,
+                'zona_manual'             => $manual,
+                'berat_aktual'            => $berat,
+                'berat_tagih'             => $beratTagih,
+                'tarif_per_kg_saat_input' => $tarif,
+                'ongkir'                  => $this->ongkir->ongkir($tarif, $beratTagih, $p->layanan),
+                'perlu_verifikasi'        => false,
+            ]);
+
+            return $p;
+        });
     }
 
     private function angka(mixed $nilai): ?float

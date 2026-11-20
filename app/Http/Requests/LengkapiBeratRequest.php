@@ -23,6 +23,8 @@ class LengkapiBeratRequest extends FormRequest
     {
         return [
             'berat_aktual' => ['required', 'numeric', 'gt:0', 'max:99999'],
+            // dipakai hanya bila Pusat Wilayah tidak memberi zona; kosong = pertahankan zona tersimpan
+            'zona_manual'  => ['nullable', 'in:1,2,3'],
         ];
     }
 
@@ -33,6 +35,7 @@ class LengkapiBeratRequest extends FormRequest
             'berat_aktual.numeric'  => 'Berat harus berupa angka.',
             'berat_aktual.gt'       => 'Berat harus lebih dari 0.',
             'berat_aktual.max'      => 'Berat terlalu besar (maksimal 99.999 kg).',
+            'zona_manual.in'        => 'Zona harus 1, 2, atau 3.',
         ];
     }
 }

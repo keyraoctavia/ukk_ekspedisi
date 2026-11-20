@@ -9,6 +9,7 @@ use App\Http\Requests\StorePaketRequest;
 use App\Http\Requests\LengkapiBeratRequest;
 use App\Models\Paket;
 use App\Models\Pelanggan;
+use App\Models\TarifZona;
 use App\Services\PaketService;
 use Illuminate\Http\Request;
 
@@ -74,14 +75,27 @@ class PaketController extends Controller
     {
     abort_unless($paket->perlu_verifikasi, 404);
 
-    return view('paket.berat', compact('paket'));
+    return view('paket.berat', [
+        'paket' => $paket,
+        'tarif' => TarifZona::orderBy('zona')->get(),
+    ]);
     }
 
     public function simpanBerat(LengkapiBeratRequest $request, Paket $paket, PaketService $service)
     {
-    $service->lengkapiBerat($paket, (float) $request->berat_aktual);
+    $p = $service->lengkapiBerat(
+        $paket,
+        (float) $request->berat_aktual,
+        $request->filled('zona_manual') ? (int) $request->zona_manual : null,
+    );
 
-    return redirect()->route('paket.show', $paket)
-        ->with('sukses', 'Berat dilengkapi dan ongkir sudah dihitung.');
+    return redirect()->route('paket.show', $p)->with('sukses', sprintf(
+        'Paket %s diverifikasi. Zona %d%s, berat tagih %d kg, ongkir Rp%s.',
+        $p->no_resi,
+        $p->zona,
+        $p->zona_manual ? ' (zona manual)' : '',
+        $p->berat_tagih,
+        number_format((int) $p->ongkir, 0, ',', '.'),
+    ));
     }
 }
