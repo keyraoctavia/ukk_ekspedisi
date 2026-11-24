@@ -27,4 +27,17 @@ export const KurirApi = {
     api<{ message: string; data: Paket }>(`/paket/${id}/gagal-kirim`, { method: 'POST', body: { catatan } }),
 
   cod: () => api<{ total_belum_disetor: number; paket: Paket[] }>('/cod'),
+
+  // O5: email untuk reset password dan alur lupa password (endpoint lupa/reset tidak butuh token)
+  ubahEmail: (email: string | null) =>
+    api<{ message: string; email: string | null }>('/email', { method: 'PUT', body: { email } }),
+
+  lupaPassword: (kode: string) =>
+    api<{ message: string }>('/lupa-password', { method: 'POST', body: { kode } }),
+
+  resetPassword: (kode: string, kodeReset: string, baru: string, konfirmasi: string) =>
+    api<{ message: string }>('/reset-password', {
+      method: 'POST',
+      body: { kode, kode_reset: kodeReset, password_baru: baru, password_baru_confirmation: konfirmasi },
+    }),
 };

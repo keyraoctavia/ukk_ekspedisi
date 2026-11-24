@@ -25,6 +25,14 @@
         </div>
     @endforeach
 
+    <div>
+        <label for="email" class="mb-1 block text-sm font-medium">Email <span class="text-xs font-normal text-slate-400">(opsional)</span></label>
+        <input id="email" name="email" type="email" value="{{ old('email', $k?->user?->email) }}"
+               class="w-full rounded-lg border {{ $errors->has('email') ? 'border-red-500' : 'border-slate-300' }} px-3 py-2 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+        <p class="mt-1 text-xs text-slate-500">Dipakai kurir untuk reset password lewat aplikasi. Boleh dikosongkan.</p>
+        @error('email')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+    </div>
+
     <div class="flex justify-end gap-2">
         <a href="{{ route('kurir.index') }}"
            class="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">Batal</a>

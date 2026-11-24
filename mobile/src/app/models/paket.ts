@@ -8,6 +8,7 @@ export interface Paket {
 export interface Profil {
   kode: string; nama: string; jumlah_dikirim: number;
   total_cod_belum_disetor: number; wajib_ganti_password: boolean;
+  email: string | null;
 }
 export interface RespLogin {
   token: string; wajib_ganti_password: boolean; kurir: { kode: string; nama: string };

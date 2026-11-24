@@ -68,6 +68,8 @@ import { Ui } from '../../services/ui';
           }
         </ion-button>
 
+        <ion-button expand="block" fill="clear" (click)="lupa()">Lupa password?</ion-button>
+
         <p class="catatan">
           Isi alamat server dengan IP laptop yang menjalankan server (bukan localhost), contoh
           http://192.168.1.10:8000. HP dan laptop harus satu jaringan Wi-Fi.
@@ -88,6 +90,15 @@ export class LoginPage {
 
   async ionViewWillEnter(): Promise<void> {
     this.server.set((await Sesi.ambilServer()) ?? '');
+  }
+
+  // Buka layar lupa password. Alamat server ikut disimpan supaya layar itu bisa memanggil API.
+  async lupa(): Promise<void> {
+    const server = this.server().trim();
+    if (/^https?:\/\/.+/i.test(server)) {
+      await Sesi.simpanServer(server);
+    }
+    await this.router.navigate(['/lupa-password'], { queryParams: { kode: this.kode().trim() || null } });
   }
 
   async masuk(): Promise<void> {

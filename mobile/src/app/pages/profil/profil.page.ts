@@ -43,6 +43,18 @@ import { Ui } from '../../services/ui';
       ></ion-input>
       <ion-button expand="block" fill="outline" (click)="simpanServer()">Simpan alamat server</ion-button>
 
+      <h3>Email untuk reset password</h3>
+      <ion-input
+        fill="outline"
+        type="email"
+        inputmode="email"
+        placeholder="nama@email.com (boleh dikosongkan)"
+        aria-label="Email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event ?? '')"
+      ></ion-input>
+      <ion-button expand="block" fill="outline" (click)="simpanEmail()">Simpan email</ion-button>
+
       <h3>Akun</h3>
       <ion-button expand="block" fill="outline" (click)="gantiPassword()">Ganti Password</ion-button>
       <ion-button expand="block" color="danger" (click)="keluar()">Keluar</ion-button>
@@ -55,11 +67,14 @@ export class ProfilPage {
 
   profil = signal<Profil | null>(null);
   server = signal('');
+  email = signal('');
 
   async ionViewWillEnter(): Promise<void> {
     this.server.set((await Sesi.ambilServer()) ?? '');
     try {
-      this.profil.set(await KurirApi.me());
+      const p = await KurirApi.me();
+      this.profil.set(p);
+      this.email.set(p.email ?? '');
     } catch (e) {
       await this.ui.galat(e);
     }
@@ -74,6 +89,21 @@ export class ProfilPage {
     await Sesi.simpanServer(alamat);
     await this.ui.pesan('Alamat server disimpan.', 'success');
     await this.ionViewWillEnter();
+  }
+
+  // O5: email boleh kosong. Dipakai untuk menerima kode reset password.
+  async simpanEmail(): Promise<void> {
+    const nilai = this.email().trim();
+    if (nilai && !/^\S+@\S+\.\S+$/.test(nilai)) {
+      await this.ui.pesan('Format email tidak valid.', 'danger');
+      return;
+    }
+    try {
+      const r = await KurirApi.ubahEmail(nilai || null);
+      await this.ui.pesan(r.message, 'success');
+    } catch (e) {
+      await this.ui.galat(e);
+    }
   }
 
   gantiPassword(): void {

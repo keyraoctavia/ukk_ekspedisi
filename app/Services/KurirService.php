@@ -22,6 +22,7 @@ class KurirService
                 'peran'                => Peran::Kurir,
                 'aktif'                => true,
                 'wajib_ganti_password' => false,
+                'email'                => $data['email'] ?? null,    // O5: boleh kosong
                 // password_hash dibiarkan kosong sampai Admin membuat akun
             ]);
 
@@ -36,7 +37,14 @@ class KurirService
     public function ubah(Kurir $kurir, array $data): Kurir
     {
         return DB::transaction(function () use ($kurir, $data) {
-            $kurir->user->update(['nama' => $data['nama']]);
+            $email     = $data['email'] ?? null;
+            $perubahan = ['nama' => $data['nama'], 'email' => $email];
+
+            if ($email !== $kurir->user->email) {      // email berganti: kode reset lama tidak berlaku lagi
+                $perubahan += ['reset_kode_hash' => null, 'reset_kadaluarsa_pada' => null, 'reset_percobaan' => 0];
+            }
+
+            $kurir->user->update($perubahan);
             $kurir->update(['telepon' => $data['telepon']]);
 
             return $kurir;

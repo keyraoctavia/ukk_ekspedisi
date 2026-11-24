@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'lupa-password',
+    canActivate: [tamu],
+    loadComponent: () => import('./pages/lupa-password/lupa-password.page').then((m) => m.LupaPasswordPage),
+  },
+  {
     path: 'ganti-password',
     canActivate: [butuhLogin],
     loadComponent: () => import('./pages/ganti-password/ganti-password.page').then((m) => m.GantiPasswordPage),
