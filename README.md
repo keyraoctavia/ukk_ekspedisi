@@ -12,6 +12,7 @@ Sistem pencatatan dan pelacakan paket buat ekspedisi Pak Dedi, yang tadinya masi
 - **Database:** MySQL 8 (minimal 8.0.16, karena pakai CHECK constraint, foreign key, dan locking).
 - **Login:** web pakai session, APK pakai token Sanctum.
 - **APK Kurir:** Ionic 9 + Angular 22 + Capacitor 8 (minSdk 24, jalan di Android 8.0 ke atas). Antarmukanya dibundel di APK dan datanya diambil lewat REST API `/api/v1`, bukan WebView. Server pakai HTTP biasa buat tes lokal.
+- **Reset password lewat email (O5):** Laravel Mail lewat SMTP ke **Mailpit**, server email tiruan lokal (bukan layanan email sungguhan).
 - **Test:** PHPUnit. Dikerjakan di Windows + Laragon.
 
 ## 3. Cara menjalankan server (Windows + Laragon)
@@ -41,6 +42,19 @@ php artisan db:seed --class=KurirAkunSeeder
 php artisan db:seed --class=DemoSeeder
 php artisan serve --host=0.0.0.0 --port=8000
 ```
+
+**Mailpit (buat fitur lupa password, O5).** Download `mailpit-windows-amd64.zip` dari github.com/axllent/mailpit/releases, ekstrak (misalnya ke `C:\mailpit`), lalu jalankan `mailpit.exe` dan biarkan terbuka. Kotak masuk email tiruan ada di `http://localhost:8025` (SMTP di port 1025). Di `.env` isi:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="no-reply@pke.local"
+```
+
+Lalu `php artisan config:clear`. Fitur lain ga butuh Mailpit.
 
 Web: `http://localhost:8000` (cek resi di `/cek-resi`). Biar HP bisa nyambung, izinkan `php.exe` di firewall (**Private networks**) pas Windows nanya. Kalau ga muncul, jalankan di PowerShell (Administrator): `New-NetFirewallRule -DisplayName "PKE 8000" -Direction Inbound -LocalPort 8000 -Protocol TCP -Action Allow`. IP laptop dilihat lewat `ipconfig` (IPv4 Address Wi-Fi).
 
@@ -79,6 +93,7 @@ Kurir demo: **KUR-02** (sudah bawa 20 paket Dikirim).
 - Impor data awal: `app/Services/ImporDataAwalService.php` (perintah `php artisan import:data-awal`).
 - Seeder: `database/seeders/`. **Seeder demo:** `DemoSeeder.php`, jalankan `php artisan db:seed --class=DemoSeeder`. Dia nyiapin KUR-02 dengan tepat 20 paket Dikirim (4 dari CSV + 16 paket demo), ga menghapus data impor, dan aman diulang.
 - Logika bisnis: `app/Services/`. REST API kurir: `routes/api.php`.
+- O5 (lupa password lewat email): `app/Services/ResetPasswordService.php`, `app/Http/Controllers/Api/LupaPasswordController.php`, `app/Mail/KodeResetPassword.php`, migrasi `database/migrations/*_tambah_email_dan_reset_password_ke_users.php`, layar APK `mobile/src/app/pages/lupa-password/`.
 - Kode APK: `mobile/`. File APK: `apk/kurir-pke.apk`. ERD dan UML: `docs/erd/`, `docs/uml/`.
 
 ## 7. Keputusan saya
@@ -89,6 +104,7 @@ Kurir demo: **KUR-02** (sudah bawa 20 paket Dikirim).
 - **Zona manual:** kalau Pusat Wilayah mati, API key ditolak, atau kota ga dikenal, Admin pilih zona sendiri dan paket ditandai "zona manual".
 - **Cek resi:** telepon tampil 7 digit awal lalu bintang (`0812789****`), disamarkan di server. Catatan riwayat penugasan sengaja ga memuat nama kurir.
 - **Kurir:** kode otomatis `KUR-NN`. Selama password sementara belum diganti, API kurir menolak endpoint lain. Kurir nonaktif ga bisa ditugaskan, tokennya dicabut, dan datanya tetap ada.
+- **Reset password lewat email (O5):** kurir minta kode lewat **Lupa password** di layar login APK, server mengirim kode 6 angka ke email akun (masuk di Mailpit). Kode berlaku 15 menit, sekali pakai, hangus kalau salah 5 kali, dan yang disimpan cuma hash-nya. Respons permintaan kode selalu sama supaya kode kurir ga bisa ditebak. Email boleh kosong (diisi Admin di form kurir atau kurir sendiri di Profil APK), dan akun tanpa email tetap bisa login dan direset Admin.
 - **Laporan:** periode bawaan tanggal 1 bulan ini sampai hari ini. Rekap COD ga dibatasi periode.
 - **Data CSV berantakan:** telepon disamakan, nama dirapikan (Title Case), resi ganda diambil baris pertama (ada 3), paket tanpa berat disimpan dan ditandai `perlu_verifikasi`, tanggal masuk dari `tanggal_terima`, zona dari Pusat Wilayah (cadangan: tabel kota, ditandai zona manual), COD historis Terkirim dianggap sudah disetor, paket Retur diberi gagal 2.
 - **Verifikasi paket tanpa berat:** Admin klik **Verifikasi**, isi berat. Sistem menghitung ulang zona (Pusat Wilayah, lalu zona pilihan Admin, lalu zona tersimpan), berat tagih, dan ongkir, lalu menghapus tanda. Zona sama memakai tarif saat paket dicatat, zona berubah memakai tarif zona saat ini. Ga dicatat di riwayat status karena riwayat tampil di cek resi publik.
@@ -113,14 +129,14 @@ Kurir demo: **KUR-02** (sudah bawa 20 paket Dikirim).
 | 13 | Kurir ubah status (APK) | Ya | Terkirim/Gagal Kirim (catatan wajib), paket kurir lain 403 |
 | 14 | COD kurir (APK) | Ya | Tab COD: paket COD Terkirim dan total belum disetor |
 
-**Opsional:** O1 berat volumetrik (Ya), O2 asuransi 0,5% (Ya, ikut pendapatan per zona), O3 performa kurir (Ya), O4 penanda tertahan di Transit (Ya), O5 reset password lewat email (**Tidak**).
+**Opsional:** O1 berat volumetrik (Ya), O2 asuransi 0,5% (Ya, ikut pendapatan per zona), O3 performa kurir (Ya), O4 penanda tertahan di Transit (Ya), O5 reset password lewat email dengan Mailpit (Ya). Uji: isi email kurir (form kurir di web atau Profil di APK), tekan **Lupa password** di login APK, kode 6 angka masuk di `http://localhost:8025`, isi kode dan password baru, lalu login.
 
 ## 9. Belum beres / keterbatasan
 
-- O5 ga dikerjakan, reset password kurir cuma lewat Admin.
+- Email reset password cuma terkirim kalau Mailpit jalan. Kalau ga jalan, permintaan tetap dijawab sama (sengaja) tapi emailnya ga masuk. Reset lewat Admin tetap bisa.
 - Server dan APK pakai HTTP biasa (tanpa HTTPS), buat tes lokal.
 
 ## 10. Referensi dan bantuan
 
 - Dokumentasi resmi Laravel, Sanctum, Tailwind, Alpine.js, Chart.js, Ionic, Angular, dan Capacitor.
-- AI (Claude dan ChatGPT) dipakai buat: buatin dokumentasi & langkah langkah, jelasin konsep, bantu debugging, saranin kode dari semua bagian. Yang saya ubah atau periksa dari hasilnya: ubah beberapa logika dan periksa dari setiap saran atau konsep biar ngerti.
+- AI (Claude dan ChatGPT) dipakai buat: jelasin konsep, bantu debugging, saranin kode dari semua bagian. Yang saya ubah atau periksa dari hasilnya: ubah beberapa logika dan periksa dari setiap saran atau konsep biar ngerti.
