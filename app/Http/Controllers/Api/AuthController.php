@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -55,6 +56,7 @@ class AuthController extends Controller
             'jumlah_dikirim'          => $kurir->jumlahPaketDikirim(),
             'total_cod_belum_disetor' => $kurir->totalCodBelumDisetor(),
             'wajib_ganti_password'    => $user->wajib_ganti_password,
+            'email'                   => $user->email,
         ]);
     }
 
@@ -81,5 +83,34 @@ class AuthController extends Controller
         $user->update(['password_hash' => $data['password_baru'], 'wajib_ganti_password' => false]);
 
         return response()->json(['message' => 'Password berhasil diganti.']);
+    }
+
+    // O5: kurir menambah, mengubah, atau mengosongkan email sendiri (boleh kosong)
+    public function ubahEmail(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $request->merge(['email' => filled($request->email) ? strtolower(trim((string) $request->email)) : null]);
+
+        $data = $request->validate([
+            'email' => ['nullable', 'email:rfc', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
+        ], [
+            'email.email'  => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
+        ]);
+
+        $email = $data['email'] ?? null;
+        $perubahan = ['email' => $email];
+
+        if ($email !== $user->email) {      // email berganti: kode reset lama tidak berlaku lagi
+            $perubahan += ['reset_kode_hash' => null, 'reset_kadaluarsa_pada' => null, 'reset_percobaan' => 0];
+        }
+
+        $user->update($perubahan);
+
+        return response()->json([
+            'message' => $email ? 'Email disimpan.' : 'Email dihapus.',
+            'email'   => $email,
+        ]);
     }
 }

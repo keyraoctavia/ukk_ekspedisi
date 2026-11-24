@@ -18,14 +18,19 @@ class User extends Authenticatable
     protected $fillable = [
         'username',
         'nama',
+        'email',
         'password_hash',
         'peran',
         'aktif',
         'wajib_ganti_password',
+        'reset_kode_hash',
+        'reset_kadaluarsa_pada',
+        'reset_percobaan',
     ];
 
     protected $hidden = [
         'password_hash',
+        'reset_kode_hash',
     ];
 
     protected function casts(): array
@@ -34,6 +39,7 @@ class User extends Authenticatable
             'password_hash'        => 'hashed',
             'aktif'                => 'boolean',
             'wajib_ganti_password' => 'boolean',
+            'reset_kadaluarsa_pada' => 'datetime',
             'peran'                => Peran::class,
         ];
     }
