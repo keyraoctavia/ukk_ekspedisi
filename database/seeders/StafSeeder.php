@@ -28,5 +28,12 @@ class StafSeeder extends Seeder
         'aktif' => true,
         'wajib_ganti_password' => false,
     ]);
+    User::updateOrCreate(['username' => 'admin.key'], [
+        'nama' => 'Keyra',
+        'password_hash' => 'Admin12345',      // cast 'hashed' pada model
+        'peran' => 'admin',
+        'aktif' => true,
+        'wajib_ganti_password' => false,
+    ]);
     }
 }
