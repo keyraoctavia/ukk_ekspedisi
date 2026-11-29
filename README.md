@@ -139,4 +139,4 @@ Kurir demo: **KUR-02** (sudah bawa 20 paket Dikirim).
 ## 10. Referensi dan bantuan
 
 - Dokumentasi resmi Laravel, Sanctum, Tailwind, Alpine.js, Chart.js, Ionic, Angular, dan Capacitor.
-- AI (Claude dan ChatGPT) dipakai buat: jelasin konsep, bantu debugging, saranin kode dari semua bagian. Yang saya ubah atau periksa dari hasilnya: ubah beberapa logika dan periksa dari setiap saran atau konsep biar ngerti.
+- AI (Claude dan ChatGPT) dipakai buat: jelasin konsep,buat dokumentasi, bantu debugging, saranin kode dari semua bagian. Yang saya ubah atau periksa dari hasilnya: ubah beberapa logika dan periksa dari setiap saran atau konsep biar ngerti, kemudian tambah beberapa alur akses cepat di fitur input paket(button tambah pelanggan), filter pengiriman zona kurir dan tambah tandai paket gagal 1-2x kirim ketika pengiriman ulang paket.
